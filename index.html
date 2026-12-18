@@ -1260,8 +1260,9 @@
         tx.onerror = () => reject(tx.error);
       });
     }
-    function compressImage(file, maxWidth = 1000, quality = 0.8) {
+    function compressImage(file, maxWidth = 1000, quality = 0.8, preserveAlpha = false) {
       return new Promise((resolve) => {
+        const isTransparentType = preserveAlpha || file.type === 'image/png' || file.type === 'image/webp';
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
@@ -1270,8 +1271,10 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(isTransparentType ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = () => resolve(ev.target.result);
           img.src = ev.target.result;
@@ -2279,7 +2282,7 @@
     // Logo & General
     async function handleLogoUpload(e) {
       const file = e.target.files[0]; if (!file) return;
-      const dataUrl = await compressImage(file, 400, 0.9);
+      const dataUrl = await compressImage(file, 400, 0.9, true);
       if (db) await idbPut('media', { key: 'custom_logo', data: dataUrl });
       await saveMediaToCloud('custom_logo', dataUrl);
       siteConfig.hasCustomLogo = true; saveConfig(); await renderSite(); showToast('Logo actualizado en Firebase.');
@@ -2373,7 +2376,7 @@
     async function handleEventLogoUpload(e, i) {
       const f = e.target.files[0]; if (!f) return;
       const key = `event_logo_${siteConfig.events[i].id}`;
-      const dataUrl = await compressImage(f, 400, 0.88);
+      const dataUrl = await compressImage(f, 400, 0.88, true);
       if (db) await idbPut('media', { key, data: dataUrl });
       await saveMediaToCloud(key, dataUrl);
       siteConfig.events[i].logoKey = key; saveConfig(); await renderSite(); showToast('Logo de carrera guardado en Firebase.');
