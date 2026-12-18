@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+
 <html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -1871,12 +1871,21 @@
           const rec = await idbGet('media', ev.imageKey);
           if (rec && rec.data) bannerHtml = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-40 object-cover rounded-xl mb-4" />`;
         }
+        let logoHtml = `<div class="w-12 h-12 rounded-xl bg-navy-900 text-white font-display font-extrabold text-xl flex items-center justify-center flex-shrink-0 group-hover:bg-racing-red transition-colors">${escapeHtml(ev.code)}</div>`;
+        if (ev.logoUrl) {
+          logoHtml = `<div class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden"><img src="${escapeHtml(ev.logoUrl)}" alt="Logo ${escapeHtml(ev.name)}" class="w-full h-full object-contain" /></div>`;
+        } else if (ev.logoKey && db) {
+          const logoRec = await idbGet('media', ev.logoKey);
+          if (logoRec && logoRec.data) {
+            logoHtml = `<div class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden"><img src="${logoRec.data}" alt="Logo ${escapeHtml(ev.name)}" class="w-full h-full object-contain" /></div>`;
+          }
+        }
         return `
           <div class="group rounded-2xl bg-slatebg border border-slate-200/80 p-6 hover:bg-white hover:shadow-card hover:border-racing-red/30 transition-all duration-300">
             ${bannerHtml}
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-navy-900 text-white font-display font-extrabold text-xl flex items-center justify-center flex-shrink-0 group-hover:bg-racing-red transition-colors">${escapeHtml(ev.code)}</div>
+                ${logoHtml}
                 <div>
                   <h3 class="font-heading text-lg font-extrabold text-navy-900 leading-tight">${escapeHtml(ev.name)}</h3>
                   <p class="text-sm text-slate-600 mt-1">${escapeHtml(ev.date)} · ${escapeHtml(ev.location)}</p>
@@ -2458,15 +2467,25 @@
             <button type="button" onclick="deleteAdminEvent(${i})" class="sm:col-span-1 text-racing-red hover:bg-red-100 rounded py-1.5 text-xs font-bold cursor-pointer">✕</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" value="${escapeHtml(ev.distances || '')}" placeholder="Distancias" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-ev-dist" />
+            <input type="text" value="${escapeHtml(ev.distances || '')}" placeholder="Distancias" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-ev-dist" />
+            <input type="text" value="${escapeHtml(ev.logoUrl || '')}" placeholder="URL del logo (opcional)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-ev-logourl" />
+            <label class="px-3 py-1.5 rounded bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">
+              Logo <input type="file" accept="image/*" class="hidden" onchange="handleEventLogoUpload(event, ${i})" />
+            </label>
             <label class="px-3 py-1.5 rounded bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold cursor-pointer">
               Banner <input type="file" accept="image/*" class="hidden" onchange="handleEventImageUpload(event, ${i})" />
             </label>
           </div>
         </div>`).join('');
     }
-    function addAdminEvent() { siteConfig.events.push({ id: 'ev-' + Date.now(), code: 'SV', name: 'Nuevo Evento', date: 'Por definir', location: 'El Salvador', status: 'Próximamente', distances: '5K · 10K', imageKey: '' }); renderAdminEvents(); }
+    function addAdminEvent() { siteConfig.events.push({ id: 'ev-' + Date.now(), code: 'SV', name: 'Nuevo Evento', date: 'Por definir', location: 'El Salvador', status: 'Próximamente', distances: '5K · 10K', imageKey: '', logoKey: '', logoUrl: '' }); renderAdminEvents(); }
     function deleteAdminEvent(i) { siteConfig.events.splice(i, 1); renderAdminEvents(); }
+    async function handleEventLogoUpload(e, i) {
+      const f = e.target.files[0]; if (!f) return;
+      const key = `event_logo_${siteConfig.events[i].id}`;
+      await idbPut('media', { key, data: await compressImage(f, 400, 0.88) });
+      siteConfig.events[i].logoKey = key; saveConfig(); await renderSite(); showToast('Logo de carrera guardado.');
+    }
     async function handleEventImageUpload(e, i) {
       const f = e.target.files[0]; if (!f) return;
       const key = `event_${siteConfig.events[i].id}`;
@@ -2481,6 +2500,7 @@
         siteConfig.events[i].location = row.querySelector('.adm-ev-loc').value;
         siteConfig.events[i].status = row.querySelector('.adm-ev-status').value;
         siteConfig.events[i].distances = row.querySelector('.adm-ev-dist').value;
+        siteConfig.events[i].logoUrl = row.querySelector('.adm-ev-logourl').value.trim();
       });
       saveConfig(); renderSite(); showToast('Eventos guardados.');
     }
