@@ -1061,6 +1061,225 @@
     let currentPage = 'inicio';
     let currentLang = localStorage.getItem(LANG_KEY) || 'es';
 
+    // ==================== DEFAULT LOGO, CONFIG, RESULTS & TRANSLATIONS ====================
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 64 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="NTD Logo">
+        <rect x="2" y="4" width="60" height="40" rx="8" fill="#050B20"/>
+        <text x="32" y="32" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24">NTD</text>
+        <rect x="10" y="36" width="44" height="3" rx="1.5" fill="#E10600"/>
+      </svg>`;
+
+    const DEFAULT_CONFIG = {
+      brandShort: 'NTD',
+      brandName: 'New Track Digital',
+      eyebrow: 'CRONOMETRAJE DEPORTIVO',
+      title1: 'NO SEGUIMOS EL RITMO.',
+      title2: 'MARCAMOS EL RITMO.',
+      subtitle: 'Tecnología RFID, dorsales de competencia y precisión milimétrica al servicio del deporte en Centroamérica y el mundo.',
+      heroBtn1: 'COTIZA TU EVENTO',
+      heroBtn2: 'VER RESULTADOS',
+      whatsapp: '50370000000',
+      phone: '+503 7000 0000',
+      email: 'contacto@newtrackdigital.com',
+      copyright: '© 2027 New Track Digital',
+      googlePlayUrl: '#',
+      appStoreUrl: '#',
+      hasCustomLogo: false,
+      stats: [
+        { value: '+150', label: 'Eventos Cronometrados', color: 'text-white' },
+        { value: '+45K', label: 'Atletas Registrados', color: 'text-racing-red' },
+        { value: '99.98%', label: 'Precisión RFID', color: 'text-electric-cyan' }
+      ],
+      services: [
+        { id: 'rfid', title: 'Cronometraje RFID', desc: 'Sistemas UHF de última generación para tiempos exactos en salida, parciales y meta.', bullets: 'Chips desechables y reutilizables, Resultados en vivo, Certificados digitales', imageKey: '' },
+        { id: 'dorsales', title: 'Dorsales Oficiales', desc: 'Dorsales en material Tyvek® impermeable personalizados con tu marca y código QR.', bullets: 'Impresión full color, Resistentes al agua y sudor, Numeración secuencial', imageKey: '' },
+        { id: 'produccion', title: 'Producción de Eventos', desc: 'Apoyo logístico, arcos de meta, pantallas LED y asesoría técnica integral.', bullets: 'Arcos inflables y truss, Relojes LED de carrera, Soporte en sitio', imageKey: '' }
+      ],
+      events: [
+        { id: 'ev-ultraes', code: 'SV', name: 'ULTRAES 2027', date: '2027', location: 'El Salvador', status: 'Inscripciones Abiertas', distances: '21K · 42K · 80K', imageKey: '', logoKey: '', logoUrl: '' }
+      ],
+      location: {
+        address: 'Santa Ana, El Salvador',
+        hours: 'Lunes a Viernes: 8:00 AM - 5:00 PM | Sábados: 8:00 AM - 12:00 PM',
+        mapEmbedUrl: 'https://maps.google.com/maps?q=13.9942,-89.5597&z=15&output=embed'
+      },
+      social: {
+        facebook: '',
+        instagram: '',
+        tiktok: '',
+        youtube: '',
+        whatsapp: ''
+      },
+      customPages: []
+    };
+
+    const PUBLIC_RESULTS = [
+      {
+        id: 'pub-suchitoto-7k',
+        event: 'Suchitoto Trail Race 2026',
+        date: '28 JUN 2026',
+        category: '7K · Clasificación Oficial',
+        fileName: 'suchitoto-trail-race-2026-7k.pdf',
+        isPublic: true,
+        createdAt: 1751068800000,
+        rows: [
+          { pos: '1', dorsal: '30', nombre: 'JIMMY JOSE LOPEZ', tiempo: '00:47:12' },
+          { pos: '2', dorsal: '32', nombre: 'FABIO PORTILLO', tiempo: '00:47:25' },
+          { pos: '3', dorsal: '507', nombre: 'RYAN GERSTENZANG', tiempo: '00:48:44' },
+          { pos: '4', dorsal: '4', nombre: 'RAQUEL ALEJANDRA LEIVA', tiempo: '00:48:55' },
+          { pos: '5', dorsal: '58', nombre: 'DOUGLAS COLON', tiempo: '00:48:49' },
+          { pos: '6', dorsal: '29', nombre: 'SHUTO ARAKAWA', tiempo: '00:49:17' }
+        ]
+      }
+    ];
+
+    const TRANSLATIONS = {
+      es: {
+        navCta: 'Cotiza tu evento', navHome: 'Inicio', navServices: 'Servicios', navBibs: 'Dorsales',
+        navEvents: 'Eventos', navGallery: 'Galería', navResults: 'Resultados', navApp: 'Descarga la app', navFindUs: 'Ubícanos',
+        rfidActive: 'RFID ACTIVO', lastCross: 'Último cruce detectado — Meta Principal', bibSample: 'DORSAL #1042',
+        hl1Title: 'Cronometraje RFID', hl1Desc: 'Precisión milimétrica en ruta, trail, ciclismo y triatlón.', exploreLink: 'Explorar →',
+        hl2Title: 'Diseña tu Dorsal', hl2Desc: 'Personaliza en vivo el dorsal oficial de tu competencia.', designerLink: 'Abrir diseñador →',
+        hl3Title: 'Centro de Resultados', hl3Desc: 'Consulta y descarga los archivos oficiales de tiempos.', resultsLink: 'Ver resultados →',
+        calendarEyebrow: 'Calendario Oficial', upcomingEvents: 'Próximos Eventos', fullCalendar: 'Ver calendario completo →',
+        galleryEyebrow: 'Cobertura Visual', galleryTitle: 'Galería de Eventos', galleryHint: 'Haz clic en una foto para ampliarla',
+        resultsEyebrow: 'Descarga Directa', resultsTitle: 'Centro de Resultados', resultsDesc: 'Busca tu carrera y descarga directamente el archivo oficial de tiempos.',
+        resultsSearchPlaceholder: 'Buscar carrera o categoría...',
+        appBadge: 'App Oficial NTD', appHomeTitle: 'Descarga la App de New Track Digital',
+        appHomeDesc: 'Consulta tus tiempos en vivo, parciales RFID, certificados digitales y fotografías de carrera desde tu teléfono.',
+        appGoBtn: 'Ir a Descarga la App', appMockLabel: 'Tiempo Oficial',
+        appPageTitle: 'Descarga la App', appPageDesc: 'Sigue carreras en vivo, revisa tus parciales RFID, descarga tu certificado y comparte tus fotos oficiales desde cualquier lugar.',
+        appFeat1Title: 'Tiempos en Tiempo Real', appFeat1Desc: 'Notificaciones instantáneas al cruzar cada tapete RFID.',
+        appFeat2Title: 'Certificados y Fotos', appFeat2Desc: 'Acceso rápido a tu historial y álbum de competencia.',
+        findUsEyebrow: 'Encuéntranos', findUsTitle: 'Ubícanos en', findUsDesc: 'Visítanos o contáctanos para coordinar el cronometraje y los dorsales de tu próximo evento.',
+        addressLabel: 'Dirección', hoursLabel: 'Horario de Atención', phoneLabel: 'Teléfono / WhatsApp', emailLabel: 'Correo Electrónico',
+        followUs: 'Síguenos en redes', quoteEventBtn: 'Cotizar mi evento', contactLink: 'Contacto',
+        privacyLink: 'Política de privacidad', termsLink: 'Términos y condiciones',
+        comingSoon: 'Próximamente', galleryEmptyTitle: 'Álbum en Preparación',
+        galleryEmptyDesc: 'Estamos preparando el álbum de nuestras próximas competencias. ¡Vuelve pronto para revivir cada kilómetro!',
+        resultsEmptyTitle: 'Resultados Oficiales', resultsEmptyDesc: 'Los tiempos y archivos descargables de las próximas carreras se publicarán aquí al finalizar cada evento.'
+      },
+      en: {
+        navCta: 'Quote your event', navHome: 'Home', navServices: 'Services', navBibs: 'Bibs',
+        navEvents: 'Events', navGallery: 'Gallery', navResults: 'Results', navApp: 'Download app', navFindUs: 'Find us',
+        resultsSearchPlaceholder: 'Search race or category...'
+      },
+      pt: {
+        navCta: 'Orce seu evento', navHome: 'Início', navServices: 'Serviços', navBibs: 'Dorsais',
+        navEvents: 'Eventos', navGallery: 'Galeria', navResults: 'Resultados', navApp: 'Baixar app', navFindUs: 'Localização',
+        resultsSearchPlaceholder: 'Buscar corrida ou categoria...'
+      },
+      fr: {
+        navCta: 'Devis événement', navHome: 'Accueil', navServices: 'Services', navBibs: 'Dossards',
+        navEvents: 'Événements', navGallery: 'Galerie', navResults: 'Résultats', navApp: 'Télécharger l’app', navFindUs: 'Nous trouver',
+        resultsSearchPlaceholder: 'Rechercher une course...'
+      }
+    };
+
+    function getCoreNav() {
+      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
+      return [
+        { id: 'inicio', label: t.navHome || 'Inicio' },
+        { id: 'servicios', label: t.navServices || 'Servicios' },
+        { id: 'dorsales', label: t.navBibs || 'Dorsales' },
+        { id: 'eventos', label: t.navEvents || 'Eventos' },
+        { id: 'galeria', label: t.navGallery || 'Galería' },
+        { id: 'resultados', label: t.navResults || 'Resultados' },
+        { id: 'app', label: t.navApp || 'Descarga la app' },
+        { id: 'ubicanos', label: t.navFindUs || 'Ubícanos' }
+      ];
+    }
+
+    let siteConfig = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          return {
+            ...DEFAULT_CONFIG,
+            ...saved,
+            location: { ...DEFAULT_CONFIG.location, ...(saved.location || {}) },
+            social: { ...DEFAULT_CONFIG.social, ...(saved.social || {}) },
+            stats: Array.isArray(saved.stats) && saved.stats.length ? saved.stats.slice(-3) : structuredClone(DEFAULT_CONFIG.stats),
+            services: Array.isArray(saved.services) ? saved.services : structuredClone(DEFAULT_CONFIG.services),
+            events: Array.isArray(saved.events) ? saved.events : structuredClone(DEFAULT_CONFIG.events),
+            customPages: Array.isArray(saved.customPages) ? saved.customPages : []
+          };
+        }
+      } catch {}
+      return structuredClone(DEFAULT_CONFIG);
+    })();
+
+    // ==================== INDEXEDDB & IMAGE COMPRESSION HELPERS ====================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains('media')) idb.createObjectStore('media', { keyPath: 'key' });
+          if (!idb.objectStoreNames.contains('gallery')) idb.createObjectStore('gallery', { keyPath: 'id' });
+          if (!idb.objectStoreNames.contains('results')) idb.createObjectStore('results', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function idbPut(store, value) {
+      return new Promise((resolve, reject) => {
+        if (!db) { resolve(); return; }
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(value);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    function idbGet(store, key) {
+      return new Promise((resolve, reject) => {
+        if (!db) { resolve(null); return; }
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function idbGetAll(store) {
+      return new Promise((resolve, reject) => {
+        if (!db) { resolve([]); return; }
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function idbDelete(store, key) {
+      return new Promise((resolve, reject) => {
+        if (!db) { resolve(); return; }
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    function compressImage(file, maxWidth = 1000, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     // ==================== FIREBASE CONFIG (NEW TRACK DIGITAL) ====================
     const firebaseConfig = {
       apiKey: "AIzaSyCFsegsNACoWQJBcT6e1cGY2cCKmSBc9F4",
@@ -1106,602 +1325,96 @@
       }
     }
 
-    // Lista de resultados públicos alojados en GitHub o con datos directos.
-    const PUBLIC_RESULTS = [
-      {
-        id: 'pub-suchitoto-2026-7k',
-        event: 'Suchitoto Trail Race 2026',
-        date: '28 JUN 2026',
-        category: '7K · Clasificación Oficial',
-        fileName: 'suchitoto-trail-race-2026-7k.pdf',
-        coverData: '',
-        mimeType: 'application/json',
-        size: 0,
-        isPublic: true,
-        createdAt: 1766080000000,
-        rows: [
-          { pos: 1, dorsal: '30', nombre: 'JIMMY JOSE LOPEZ', tiempo: '00:47:12' },
-          { pos: 2, dorsal: '32', nombre: 'FABIO PORTILLO', tiempo: '00:47:25' },
-          { pos: 3, dorsal: '507', nombre: 'RYAN GERSTENZANG', tiempo: '00:48:44' },
-          { pos: 4, dorsal: '4', nombre: 'RAQUEL ALEJANDRA LEIVA', tiempo: '00:48:55' },
-          { pos: 5, dorsal: '58', nombre: 'DOUGLAS COLON', tiempo: '00:48:49' },
-          { pos: 6, dorsal: '29', nombre: 'SHUTO ARAKAWA', tiempo: '00:49:17' },
-          { pos: 7, dorsal: '31', nombre: 'ALAN JOSHUA UMAÑA', tiempo: '00:49:23' },
-          { pos: 8, dorsal: '10', nombre: 'LAURA RODRIGUEZ', tiempo: '00:49:31' },
-          { pos: 9, dorsal: '32', nombre: 'FABIO PORTILLO', tiempo: '01:00:13' },
-          { pos: 10, dorsal: '50', nombre: 'CARLOS FELIPE SILVA', tiempo: '01:02:55' },
-          { pos: 11, dorsal: '21', nombre: 'CAROLINA GARCIA', tiempo: '01:04:32' },
-          { pos: 12, dorsal: '57', nombre: 'OSMANY CALDERON', tiempo: '01:07:55' },
-          { pos: 13, dorsal: '7', nombre: 'JASMIN MAYBRI AGUILAR', tiempo: '01:12:15' },
-          { pos: 14, dorsal: '5', nombre: 'MONICA MORAN', tiempo: '01:13:54' },
-          { pos: 15, dorsal: '9', nombre: 'JAYLIN ESPINOZA SANTOS', tiempo: '01:14:07' },
-          { pos: 16, dorsal: '40', nombre: 'BENJAMIN CARDONA RODRIGUEZ', tiempo: '01:14:09' },
-          { pos: 17, dorsal: '508', nombre: 'ISAAC GERSTENZANG', tiempo: '01:14:23' },
-          { pos: 18, dorsal: '509', nombre: 'MAYA GERSTENZANG', tiempo: '01:14:24' },
-          { pos: 19, dorsal: '54', nombre: 'WALTER ISAIAS', tiempo: '01:17:44' },
-          { pos: 20, dorsal: '44', nombre: 'NELSON ALEJANDRO', tiempo: '01:18:36' },
-          { pos: 21, dorsal: '38', nombre: 'GUILLERMO REYES', tiempo: '01:18:56' },
-          { pos: 22, dorsal: '13', nombre: 'GABRIELA RODRIGUEZ', tiempo: '01:19:07' },
-          { pos: 23, dorsal: '8', nombre: 'INGRID ANTONIA ROMERO', tiempo: '01:23:05' },
-          { pos: 24, dorsal: '34', nombre: 'REYNALDO REINA', tiempo: '01:23:47' },
-          { pos: 25, dorsal: '11', nombre: 'SONIA LISSETH MERINO', tiempo: '01:24:11' },
-          { pos: 26, dorsal: '28', nombre: 'KAREN AREVALO', tiempo: '01:25:35' },
-          { pos: 27, dorsal: '56', nombre: 'JOSE BENJAMIN ALFARO', tiempo: '01:28:08' },
-          { pos: 28, dorsal: '45', nombre: 'GERARDO SION', tiempo: '01:31:26' },
-          { pos: 29, dorsal: '15', nombre: 'CLAUDIA CRISTALES', tiempo: '01:35:54' },
-          { pos: 30, dorsal: '42', nombre: 'RONAL CHICA VENTURA', tiempo: '01:36:00' },
-          { pos: 31, dorsal: '41', nombre: 'MARCO HERNANDEZ ORELLANA', tiempo: '01:40:52' },
-          { pos: 32, dorsal: '49', nombre: 'FERNANDO DELGADO', tiempo: '02:00:56' },
-          { pos: 33, dorsal: '19', nombre: 'JACQUELINE MARLENE DE DELGADO', tiempo: '02:00:57' },
-          { pos: 34, dorsal: '14', nombre: 'KELLY VENTURA', tiempo: '02:11:01' },
-          { pos: 35, dorsal: '12', nombre: 'TATIANA ROSALES LEMUS', tiempo: '02:12:41' },
-          { pos: 36, dorsal: '47', nombre: 'JOSE CARLOS MELARA', tiempo: '02:12:44' },
-          { pos: 37, dorsal: '20', nombre: 'LISSETTE REINA', tiempo: '02:14:00' },
-          { pos: 38, dorsal: '6', nombre: 'ALMA VASQUEZ', tiempo: '02:14:08' },
-          { pos: 39, dorsal: '27', nombre: 'BRISEYDA MEJIA REYES', tiempo: '02:15:40' },
-          { pos: 40, dorsal: '48', nombre: 'AMADOR AVILA', tiempo: '02:15:58' },
-          { pos: 41, dorsal: '16', nombre: 'JENNIFER GONZALEZ REYES', tiempo: '02:16:36' },
-          { pos: 42, dorsal: '18', nombre: 'WENDY SOSA', tiempo: '02:20:30' },
-          { pos: 43, dorsal: '22', nombre: 'CELINA FERNANDEZ', tiempo: '02:21:08' },
-          { pos: 44, dorsal: '52', nombre: 'PASCAL LEBAILLY', tiempo: '02:21:09' },
-          { pos: 45, dorsal: '51', nombre: 'JOAQUIN RODEZNO', tiempo: '02:21:10' },
-          { pos: 46, dorsal: '33', nombre: 'CESAR ANTONIO PALACIOS', tiempo: '02:44:22' },
-          { pos: 47, dorsal: '36', nombre: 'VLADIMIR ACOSTA MIRA', tiempo: '03:15:01' },
-          { pos: 48, dorsal: '2', nombre: 'GUADALUPE DOMINGUEZ LOZANO', tiempo: '03:31:06' },
-          { pos: 49, dorsal: '3', nombre: 'GRACE AGUIAR', tiempo: '03:32:33' }
-        ]
-      }
-    ];
+    // ==================== CLOUD MEDIA & GALLERY (FIRESTORE) ====================
+    let cloudMediaCache = {};
+    let cloudGalleryCache = [];
 
-    const TRANSLATIONS = {
-      es: {
-        navInicio: 'Inicio',
-        navServicios: 'Servicios',
-        navDorsales: 'Dorsales',
-        navEventos: 'Eventos',
-        navGaleria: 'Galería',
-        navResultados: 'Resultados',
-        navApp: 'Descarga la app',
-        navFindUs: 'Ubícanos',
-        navCta: 'Cotiza tu evento',
-        rfidActive: 'RFID ACTIVO',
-        lastCross: 'Último cruce detectado — Meta Principal',
-        bibSample: 'DORSAL #1042',
-        hl1Title: 'Cronometraje RFID',
-        hl1Desc: 'Precisión milimétrica en ruta, trail, ciclismo y triatlón.',
-        exploreLink: 'Explorar →',
-        hl2Title: 'Diseña tu Dorsal',
-        hl2Desc: 'Personaliza en vivo el dorsal oficial de tu competencia.',
-        designerLink: 'Abrir diseñador →',
-        hl3Title: 'Centro de Resultados',
-        hl3Desc: 'Consulta y descarga los archivos oficiales de tiempos.',
-        resultsLink: 'Ver resultados →',
-        calendarEyebrow: 'Calendario Oficial',
-        upcomingEvents: 'Próximos Eventos',
-        fullCalendar: 'Ver calendario completo →',
-        eventContactCta: '¿Quieres tu carrera aquí? Contáctanos →',
-        appBadge: 'App Oficial NTD',
-        appHomeTitle: 'Descarga la App de New Track Digital',
-        appHomeDesc: 'Consulta tus tiempos en vivo, parciales RFID, certificados digitales y fotografías de carrera desde tu teléfono.',
-        appGoBtn: 'Ir a Descarga la App',
-        appMockLabel: 'Tiempo Oficial',
-        appPageTitle: 'Descarga la App',
-        appPageDesc: 'Sigue carreras en vivo, revisa tus parciales RFID, descarga tu certificado y comparte tus fotos oficiales desde cualquier lugar.',
-        appFeat1Title: 'Tiempos en Tiempo Real',
-        appFeat1Desc: 'Notificaciones instantáneas al cruzar cada tapete RFID.',
-        appFeat2Title: 'Certificados y Fotos',
-        appFeat2Desc: 'Acceso rápido a tu historial y álbum de competencia.',
-        servicesEyebrow: 'Soluciones Integrales',
-        servicesTitle: 'Nuestros Servicios',
-        servicesDesc: 'Tecnología de clase mundial para carreras de ruta, trail running, ciclismo, triatlón y eventos masivos.',
-        bibEyebrow: 'Personalizador en Vivo',
-        bibTitle: 'Diseña tu Dorsal',
-        bibDesc: 'Prueba en tiempo real cómo se verá el dorsal oficial de tu carrera en material Tyvek® impermeable con chip RFID integrado.',
-        bibModeLabel: 'Modalidad / Tema',
-        themeMarathon: 'Maratón',
-        themeTrail: 'Trail / Ultra',
-        themeCycling: 'Ciclismo',
-        bibEventLabel: 'Nombre del Evento',
-        bibNumberLabel: 'Número de Muestra',
-        bibQuoteBtn: 'Solicitar cotización de dorsales',
-        bibLiveResults: 'Resultados en vivo',
-        bibScanQr: 'Escanea tu QR NTD',
-        galleryEyebrow: 'Cobertura Visual',
-        galleryTitle: 'Galería de Eventos',
-        galleryHint: 'Haz clic en una foto para ampliarla',
-        comingSoon: 'Próximamente',
-        galleryEmptyTitle: 'Álbum en Preparación',
-        galleryEmptyDesc: 'Estamos preparando el álbum de nuestras próximas competencias. ¡Vuelve pronto para revivir cada kilómetro!',
-        resultsEyebrow: 'Descarga Directa',
-        resultsTitle: 'Centro de Resultados',
-        resultsDesc: 'Busca tu carrera y descarga directamente el archivo oficial de tiempos.',
-        resultsSearchPlaceholder: 'Buscar carrera o categoría...',
-        resultsEmptyTitle: 'Resultados Oficiales',
-        resultsEmptyDesc: 'Los tiempos y archivos descargables de las próximas carreras se publicarán aquí al finalizar cada evento.',
-        findUsEyebrow: 'Encuéntranos',
-        findUsTitle: 'Ubícanos en',
-        findUsDesc: 'Visítanos o contáctanos para coordinar el cronometraje y los dorsales de tu próximo evento.',
-        addressLabel: 'Dirección',
-        hoursLabel: 'Horario de Atención',
-        phoneLabel: 'Teléfono / WhatsApp',
-        emailLabel: 'Correo Electrónico',
-        followUs: 'Síguenos en redes',
-        quoteEventBtn: 'Cotizar mi evento',
-        contactLink: 'Contacto',
-        privacyLink: 'Política de privacidad',
-        termsLink: 'Términos y condiciones',
-        quoteModalTitle: 'Cotiza tu Evento',
-        quoteModalSub: 'Respuesta rápida para eventos nacionales e internacionales.',
-        formName: 'Nombre',
-        formEvent: 'Nombre del Evento',
-        formCountry: 'País',
-        formDate: 'Fecha Est.',
-        formRunners: 'Corredores',
-        formServices: 'Servicios Requeridos',
-        formSubmit: 'Enviar Solicitud por WhatsApp',
-        downloadBtn: 'Descargar',
-        viewResultsBtn: 'Ver Resultados ↗'
-      },
-      en: {
-        navInicio: 'Home',
-        navServicios: 'Services',
-        navDorsales: 'Race Bibs',
-        navEventos: 'Events',
-        navGaleria: 'Gallery',
-        navResultados: 'Results',
-        navApp: 'Download the app',
-        navFindUs: 'Find Us',
-        navCta: 'Quote your event',
-        rfidActive: 'RFID ACTIVE',
-        lastCross: 'Last crossing detected — Main Finish',
-        bibSample: 'BIB #1042',
-        hl1Title: 'RFID Timing',
-        hl1Desc: 'Millimeter accuracy for road, trail, cycling, and triathlon.',
-        exploreLink: 'Explore →',
-        hl2Title: 'Design Your Bib',
-        hl2Desc: 'Preview your official race bib live before production.',
-        designerLink: 'Open designer →',
-        hl3Title: 'Results Center',
-        hl3Desc: 'Search and download official timing files directly.',
-        resultsLink: 'View results →',
-        calendarEyebrow: 'Official Calendar',
-        upcomingEvents: 'Upcoming Events',
-        fullCalendar: 'View full calendar →',
-        eventContactCta: 'Want your race here? Contact us →',
-        appBadge: 'Official NTD App',
-        appHomeTitle: 'Download the New Track Digital App',
-        appHomeDesc: 'Check live times, RFID splits, digital certificates, and race photos right from your phone.',
-        appGoBtn: 'Go to Download the App',
-        appMockLabel: 'Official Time',
-        appPageTitle: 'Download the App',
-        appPageDesc: 'Track races live, check RFID splits, download certificates, and share official photos from anywhere.',
-        appFeat1Title: 'Real-Time Splits',
-        appFeat1Desc: 'Instant alerts as athletes cross every RFID mat.',
-        appFeat2Title: 'Certificates & Photos',
-        appFeat2Desc: 'Fast access to your race history and photo gallery.',
-        servicesEyebrow: 'Complete Solutions',
-        servicesTitle: 'Our Services',
-        servicesDesc: 'World-class technology for road races, trail running, cycling, triathlon, and mass events.',
-        bibEyebrow: 'Live Customizer',
-        bibTitle: 'Design Your Bib',
-        bibDesc: 'Preview in real time how your official race bib looks on waterproof Tyvek® with embedded RFID chip.',
-        bibModeLabel: 'Mode / Theme',
-        themeMarathon: 'Marathon',
-        themeTrail: 'Trail / Ultra',
-        themeCycling: 'Cycling',
-        bibEventLabel: 'Event Name',
-        bibNumberLabel: 'Sample Number',
-        bibQuoteBtn: 'Request bib quote',
-        bibLiveResults: 'Live results',
-        bibScanQr: 'Scan your NTD QR',
-        galleryEyebrow: 'Visual Coverage',
-        galleryTitle: 'Event Gallery',
-        galleryHint: 'Click a photo to enlarge',
-        comingSoon: 'Coming Soon',
-        galleryEmptyTitle: 'Album in Preparation',
-        galleryEmptyDesc: 'We are preparing the photo album for our upcoming races. Check back soon!',
-        resultsEyebrow: 'Direct Download',
-        resultsTitle: 'Results Center',
-        resultsDesc: 'Search your race and download the official timing file directly.',
-        resultsSearchPlaceholder: 'Search race or category...',
-        resultsEmptyTitle: 'Official Results',
-        resultsEmptyDesc: 'Timing files for upcoming races will be published here right after each event.',
-        findUsEyebrow: 'Find Us',
-        findUsTitle: 'Located in',
-        findUsDesc: 'Visit or contact us to coordinate timing and bibs for your next event.',
-        addressLabel: 'Address',
-        hoursLabel: 'Business Hours',
-        phoneLabel: 'Phone / WhatsApp',
-        emailLabel: 'Email',
-        followUs: 'Follow us',
-        quoteEventBtn: 'Quote my event',
-        contactLink: 'Contact',
-        privacyLink: 'Privacy Policy',
-        termsLink: 'Terms & Conditions',
-        quoteModalTitle: 'Quote Your Event',
-        quoteModalSub: 'Fast response for national and international events.',
-        formName: 'Name',
-        formEvent: 'Event Name',
-        formCountry: 'Country',
-        formDate: 'Est. Date',
-        formRunners: 'Runners',
-        formServices: 'Required Services',
-        formSubmit: 'Send Request via WhatsApp',
-        downloadBtn: 'Download',
-        viewResultsBtn: 'View Results ↗'
-      },
-      pt: {
-        navInicio: 'Início',
-        navServicios: 'Serviços',
-        navDorsales: 'Números de Peito',
-        navEventos: 'Eventos',
-        navGaleria: 'Galeria',
-        navResultados: 'Resultados',
-        navApp: 'Baixe o app',
-        navFindUs: 'Localização',
-        navCta: 'Cotar evento',
-        rfidActive: 'RFID ATIVO',
-        lastCross: 'Última leitura — Linha de Chegada',
-        bibSample: 'PEITO #1042',
-        hl1Title: 'Cronometragem RFID',
-        hl1Desc: 'Precisão milimétrica para rua, trail, ciclismo e triatlo.',
-        exploreLink: 'Explorar →',
-        hl2Title: 'Crie seu Número',
-        hl2Desc: 'Personalize ao vivo o número oficial da sua prova.',
-        designerLink: 'Abrir criador →',
-        hl3Title: 'Central de Resultados',
-        hl3Desc: 'Consulte e baixe os arquivos oficiais de tempos.',
-        resultsLink: 'Ver resultados →',
-        calendarEyebrow: 'Calendário Oficial',
-        upcomingEvents: 'Próximos Eventos',
-        fullCalendar: 'Ver calendário completo →',
-        eventContactCta: 'Quer sua prova aqui? Fale conosco →',
-        appBadge: 'App Oficial NTD',
-        appHomeTitle: 'Baixe o App da New Track Digital',
-        appHomeDesc: 'Acompanhe tempos ao vivo, parciais RFID, certificados digitais e fotos no seu celular.',
-        appGoBtn: 'Ir para Baixe o App',
-        appMockLabel: 'Tempo Oficial',
-        appPageTitle: 'Baixe o App',
-        appPageDesc: 'Acompanhe provas ao vivo, parciais RFID, certificados e fotos oficiais.',
-        appFeat1Title: 'Tempos em Tempo Real',
-        appFeat1Desc: 'Alertas instantâneos em cada tapete RFID.',
-        appFeat2Title: 'Certificados e Fotos',
-        appFeat2Desc: 'Acesso rápido ao seu histórico e álbum.',
-        servicesEyebrow: 'Soluções Completas',
-        servicesTitle: 'Nossos Serviços',
-        servicesDesc: 'Tecnologia de ponta para corridas, trail, ciclismo, triatlo e grandes eventos.',
-        bibEyebrow: 'Personalizador ao Vivo',
-        bibTitle: 'Crie seu Número',
-        bibDesc: 'Veja em tempo real como ficará o número oficial em Tyvek® com chip RFID.',
-        bibModeLabel: 'Modalidade / Tema',
-        themeMarathon: 'Maratona',
-        themeTrail: 'Trail / Ultra',
-        themeCycling: 'Ciclismo',
-        bibEventLabel: 'Nome do Evento',
-        bibNumberLabel: 'Número Exemplo',
-        bibQuoteBtn: 'Solicitar cotação de números',
-        bibLiveResults: 'Resultados ao vivo',
-        bibScanQr: 'Escaneie seu QR NTD',
-        galleryEyebrow: 'Cobertura Visual',
-        galleryTitle: 'Galeria de Eventos',
-        galleryHint: 'Clique em uma foto para ampliar',
-        comingSoon: 'Em Breve',
-        galleryEmptyTitle: 'Álbum em Preparação',
-        galleryEmptyDesc: 'Estamos preparando o álbum das próximas provas. Volte em breve!',
-        resultsEyebrow: 'Download Direto',
-        resultsTitle: 'Central de Resultados',
-        resultsDesc: 'Busque sua prova e baixe o arquivo oficial de tempos.',
-        resultsSearchPlaceholder: 'Buscar prova ou categoria...',
-        resultsEmptyTitle: 'Resultados Oficiais',
-        resultsEmptyDesc: 'Os tempos das próximas provas serão publicados aqui após o evento.',
-        findUsEyebrow: 'Encontre-nos',
-        findUsTitle: 'Localizados em',
-        findUsDesc: 'Visite-nos ou fale conosco para cronometrar seu próximo evento.',
-        addressLabel: 'Endereço',
-        hoursLabel: 'Horário',
-        phoneLabel: 'Telefone / WhatsApp',
-        emailLabel: 'E-mail',
-        followUs: 'Siga-nos',
-        quoteEventBtn: 'Cotar meu evento',
-        contactLink: 'Contato',
-        privacyLink: 'Política de privacidade',
-        termsLink: 'Termos e condições',
-        quoteModalTitle: 'Cotar Evento',
-        quoteModalSub: 'Resposta rápida para eventos nacionais e internacionais.',
-        formName: 'Nome',
-        formEvent: 'Nome do Evento',
-        formCountry: 'País',
-        formDate: 'Data Est.',
-        formRunners: 'Atletas',
-        formServices: 'Serviços',
-        formSubmit: 'Enviar pelo WhatsApp',
-        downloadBtn: 'Baixar',
-        viewResultsBtn: 'Ver Resultados ↗'
-      },
-      fr: {
-        navInicio: 'Accueil',
-        navServicios: 'Services',
-        navDorsales: 'Dossards',
-        navEventos: 'Événements',
-        navGaleria: 'Galerie',
-        navResultados: 'Résultats',
-        navApp: "Télécharger l'app",
-        navFindUs: 'Nous trouver',
-        navCta: 'Devis événement',
-        rfidActive: 'RFID ACTIF',
-        lastCross: 'Dernier passage — Arrivée',
-        bibSample: 'DOSSARD #1042',
-        hl1Title: 'Chronométrage RFID',
-        hl1Desc: 'Précision millimétrique pour route, trail, cyclisme et triathlon.',
-        exploreLink: 'Explorer →',
-        hl2Title: 'Créez votre Dossard',
-        hl2Desc: 'Prévisualisez le dossard officiel de votre course en direct.',
-        designerLink: 'Ouvrir le studio →',
-        hl3Title: 'Centre de Résultats',
-        hl3Desc: 'Recherchez et téléchargez les fichiers officiels.',
-        resultsLink: 'Voir résultats →',
-        calendarEyebrow: 'Calendrier Officiel',
-        upcomingEvents: 'Prochains Événements',
-        fullCalendar: 'Voir le calendrier complet →',
-        eventContactCta: 'Votre course ici ? Contactez-nous →',
-        appBadge: 'App Officielle NTD',
-        appHomeTitle: "Téléchargez l'App New Track Digital",
-        appHomeDesc: 'Suivez les temps en direct, temps intermédiaires RFID, certificats et photos.',
-        appGoBtn: "Aller à Télécharger l'App",
-        appMockLabel: 'Temps Officiel',
-        appPageTitle: "Télécharger l'App",
-        appPageDesc: 'Suivez les courses en direct et téléchargez vos résultats officiels.',
-        appFeat1Title: 'Temps en Direct',
-        appFeat1Desc: 'Alertes instantanées à chaque tapis RFID.',
-        appFeat2Title: 'Certificats & Photos',
-        appFeat2Desc: 'Accès rapide à votre historique et galerie.',
-        servicesEyebrow: 'Solutions Intégrées',
-        servicesTitle: 'Nos Services',
-        servicesDesc: 'Technologie de pointe pour courses sur route, trail et événements sportifs.',
-        bibEyebrow: 'Personnalisation Directe',
-        bibTitle: 'Créez votre Dossard',
-        bibDesc: 'Aperçu en temps réel sur Tyvek® imperméable avec puce RFID.',
-        bibModeLabel: 'Format / Thème',
-        themeMarathon: 'Marathon',
-        themeTrail: 'Trail / Ultra',
-        themeCycling: 'Cyclisme',
-        bibEventLabel: "Nom de l'Événement",
-        bibNumberLabel: 'Numéro Exemple',
-        bibQuoteBtn: 'Demander un devis dossards',
-        bibLiveResults: 'Résultats en direct',
-        bibScanQr: 'Scannez votre QR NTD',
-        galleryEyebrow: 'Couverture Visuelle',
-        galleryTitle: 'Galerie Événements',
-        galleryHint: 'Cliquez sur une photo pour agrandir',
-        comingSoon: 'Bientôt',
-        galleryEmptyTitle: 'Album en Préparation',
-        galleryEmptyDesc: "L'album des prochaines courses arrive bientôt !",
-        resultsEyebrow: 'Téléchargement Direct',
-        resultsTitle: 'Centre de Résultats',
-        resultsDesc: 'Recherchez votre course et téléchargez le fichier officiel.',
-        resultsSearchPlaceholder: 'Rechercher une course...',
-        resultsEmptyTitle: 'Résultats Officiels',
-        resultsEmptyDesc: 'Les résultats seront publiés ici après chaque événement.',
-        findUsEyebrow: 'Nous Trouver',
-        findUsTitle: 'Situé à',
-        findUsDesc: 'Contactez-nous pour organiser le chronométrage de votre événement.',
-        addressLabel: 'Adresse',
-        hoursLabel: 'Horaires',
-        phoneLabel: 'Téléphone / WhatsApp',
-        emailLabel: 'E-mail',
-        followUs: 'Suivez-nous',
-        quoteEventBtn: 'Demander un devis',
-        contactLink: 'Contact',
-        privacyLink: 'Confidentialité',
-        termsLink: 'Conditions',
-        quoteModalTitle: 'Devis Événement',
-        quoteModalSub: 'Réponse rapide pour événements nationaux et internationaux.',
-        formName: 'Nom',
-        formEvent: "Nom de l'Événement",
-        formCountry: 'Pays',
-        formDate: 'Date Est.',
-        formRunners: 'Coureurs',
-        formServices: 'Services',
-        formSubmit: 'Envoyer via WhatsApp',
-        downloadBtn: 'Télécharger',
-        viewResultsBtn: 'Voir Résultats ↗'
-      }
-    };
-
-    const DEFAULT_LOGO_SVG = `
-      <svg viewBox="0 0 110 72" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M8 62 V12 L34 54 V12" fill="none" stroke="#0028FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M22 10 H62 M46 10 V62" fill="none" stroke="#E10600" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M46 10 H60 C86 10 98 21 98 36 C98 51 86 62 60 62 H46" fill="none" stroke="#E10600" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M56 27 A12 12 0 0 1 56 45" fill="none" stroke="#0028FF" stroke-width="4" stroke-linecap="round"/>
-        <path d="M64 21 A20 20 0 0 1 64 51" fill="none" stroke="#0028FF" stroke-width="4" stroke-linecap="round"/>
-        <path d="M72 16 A28 28 0 0 1 72 56" fill="none" stroke="#0028FF" stroke-width="4" stroke-linecap="round"/>
-      </svg>`;
-
-    const DEFAULT_CONFIG = {
-      brandShort: 'NTD',
-      brandName: 'New Track Digital',
-      hasCustomLogo: false,
-      eyebrow: 'CRONOMETRAJE DEPORTIVO',
-      title1: 'NO SEGUIMOS EL RITMO.',
-      title2: 'MARCAMOS EL RITMO.',
-      subtitle: 'Tecnología RFID, dorsales de competencia y precisión milimétrica al servicio del deporte en Centroamérica y el mundo.',
-      heroBtn1: 'COTIZA TU EVENTO',
-      heroBtn2: 'VER RESULTADOS',
-      whatsapp: '50370000000',
-      phone: '+503 7000 0000',
-      email: 'contacto@newtrackdigital.com',
-      googlePlayUrl: '#',
-      appStoreUrl: '#',
-      copyright: '© 2027 New Track Digital',
-      location: {
-        address: 'Santa Ana, El Salvador',
-        hours: 'Lunes a Viernes: 8:00 AM - 5:00 PM | Sábados: 8:00 AM - 12:00 PM',
-        mapEmbedUrl: 'https://maps.google.com/maps?q=Santa%20Ana,%20El%20Salvador&t=&z=13&ie=UTF8&iwloc=&output=embed'
-      },
-      social: {
-        facebook: 'https://facebook.com/',
-        instagram: 'https://instagram.com/',
-        tiktok: 'https://tiktok.com/',
-        youtube: 'https://youtube.com/',
-        whatsapp: 'https://wa.me/50370000000'
-      },
-      stats: [
-        { value: '+120K', label: 'Atletas Registrados', color: 'text-racing-red' },
-        { value: '99.98%', label: 'Precisión RFID', color: 'text-blue-400' },
-        { value: '8', label: 'Países con Cobertura', color: 'text-white' }
-      ],
-      services: [
-        {
-          id: 'srv-1',
-          title: 'Cronometraje RFID',
-          desc: 'Chips desechables y retornables UHF, tapetes y arcos de meta con lectura en tiempo real y respaldo redundante.',
-          bullets: 'Splits intermedios, Resultados instantáneos, Certificados digitales',
-          imageKey: ''
-        },
-        {
-          id: 'srv-2',
-          title: 'Dorsales Personalizados',
-          desc: 'Producción premium en material Tyvek® resistente al agua, sudor y rasgaduras. Listos para competencia con QR y chip.',
-          bullets: 'Impresión full color, Código QR individual, Chip RFID pre-instalado',
-          imageKey: ''
-        },
-        {
-          id: 'srv-3',
-          title: 'Eventos Deportivos',
-          desc: 'Acompañamiento logístico completo: arcos de salida/meta, relojes LED, sonido y protocolo de premiación.',
-          bullets: 'Relojes doble cara, Entrega ágil de kits, Cobertura internacional',
-          imageKey: ''
-        }
-      ],
-      events: [
-        { id: 'ev-1', code: 'SV', name: 'UltraES 2027', date: '5 y 6 de febrero', location: 'El Salvador', status: 'Inscripciones abiertas', distances: '21K · 42K · 80K', imageKey: '' },
-        { id: 'ev-2', code: 'NI', name: 'CALA Nicaragua', date: '28 de febrero', location: 'Nicaragua', status: 'Inscripciones abiertas', distances: '5K · 10K · 21K', imageKey: '' }
-      ],
-      customPages: []
-    };
-
-    function getCoreNav() {
-      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
-      return [
-        { id: 'inicio', label: t.navInicio },
-        { id: 'servicios', label: t.navServicios },
-        { id: 'dorsales', label: t.navDorsales },
-        { id: 'eventos', label: t.navEventos },
-        { id: 'galeria', label: t.navGaleria },
-        { id: 'resultados', label: t.navResultados },
-        { id: 'app', label: t.navApp },
-        { id: 'ubicanos', label: t.navFindUs }
-      ];
-    }
-
-    let siteConfig = loadConfig();
-
-    // ==================== INDEXEDDB ====================
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const idb = e.target.result;
-          if (!idb.objectStoreNames.contains('media')) idb.createObjectStore('media', { keyPath: 'key' });
-          if (!idb.objectStoreNames.contains('gallery')) idb.createObjectStore('gallery', { keyPath: 'id' });
-          if (!idb.objectStoreNames.contains('results')) idb.createObjectStore('results', { keyPath: 'id' });
-        };
-        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
-        req.onerror = (e) => reject(e.target.error);
-      });
-    }
-    function idbPut(store, val) {
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readwrite');
-        tx.objectStore(store).put(val);
-        tx.oncomplete = () => res();
-        tx.onerror = (e) => rej(e.target.error);
-      });
-    }
-    function idbGet(store, key) {
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).get(key);
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = (e) => rej(e.target.error);
-      });
-    }
-    function idbGetAll(store) {
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = (e) => rej(e.target.error);
-      });
-    }
-    function idbDelete(store, key) {
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readwrite');
-        tx.objectStore(store).delete(key);
-        tx.oncomplete = () => res();
-        tx.onerror = (e) => rej(e.target.error);
-      });
-    }
-    function compressImage(file, maxWidth = 1200, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // ==================== CONFIG & I18N ====================
-    function loadConfig() {
+    async function saveMediaToCloud(key, dataUrl) {
+      if (!fbDb || !key || !dataUrl) return;
+      cloudMediaCache[key] = dataUrl;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_CONFIG);
-        const p = JSON.parse(raw);
-        return {
-          ...DEFAULT_CONFIG,
-          ...p,
-          location: { ...DEFAULT_CONFIG.location, ...(p.location || {}) },
-          social: { ...DEFAULT_CONFIG.social, ...(p.social || {}) },
-          stats: Array.isArray(p.stats) && p.stats.length ? p.stats.slice(-3) : structuredClone(DEFAULT_CONFIG.stats),
-          services: Array.isArray(p.services) ? p.services : structuredClone(DEFAULT_CONFIG.services),
-          events: Array.isArray(p.events) ? p.events : structuredClone(DEFAULT_CONFIG.events),
-          customPages: Array.isArray(p.customPages) ? p.customPages : []
-        };
-      } catch {
-        return structuredClone(DEFAULT_CONFIG);
+        await fbDb.collection('ntd_media').doc(key).set({ key, data: dataUrl, updatedAt: Date.now() }, { merge: true });
+      } catch (err) {
+        console.warn('Firestore media save:', err);
+      }
+    }
+
+    async function getMediaData(key) {
+      if (!key) return null;
+      if (cloudMediaCache[key]) return cloudMediaCache[key];
+      if (db) {
+        const rec = await idbGet('media', key);
+        if (rec && rec.data) {
+          cloudMediaCache[key] = rec.data;
+          return rec.data;
+        }
+      }
+      if (fbDb) {
+        try {
+          const snap = await fbDb.collection('ntd_media').doc(key).get();
+          if (snap.exists && snap.data().data) {
+            const d = snap.data().data;
+            cloudMediaCache[key] = d;
+            if (db) await idbPut('media', { key, data: d });
+            return d;
+          }
+        } catch (err) {
+          console.warn('Firestore media get:', err);
+        }
+      }
+      return null;
+    }
+
+    async function loadGalleryFromCloud() {
+      if (!fbDb) return [];
+      try {
+        const snap = await fbDb.collection('ntd_gallery').get();
+        cloudGalleryCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data(), isCloud: true }));
+        return cloudGalleryCache;
+      } catch (err) {
+        console.warn('Firestore gallery load:', err);
+        return [];
+      }
+    }
+
+    async function getAllCombinedGallery() {
+      const localItems = db ? await idbGetAll('gallery') : [];
+      const map = new Map();
+      cloudGalleryCache.forEach((it) => map.set(it.id, it));
+      localItems.forEach((it) => { if (!map.has(it.id)) map.set(it.id, it); });
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function syncAllLocalToCloud() {
+      if (!fbDb) { showToast('Firebase no está conectado.'); return; }
+      let count = 0;
+      try {
+        // 1. Subir configuración general
+        await fbDb.collection('ntd_site').doc('config').set(siteConfig, { merge: true });
+        // 2. Subir logos e imágenes locales (media)
+        if (db) {
+          const mediaItems = await idbGetAll('media');
+          for (const m of mediaItems) {
+            if (m && m.key && m.data) {
+              await saveMediaToCloud(m.key, m.data);
+              count++;
+            }
+          }
+          // 3. Subir galería local
+          const galItems = await idbGetAll('gallery');
+          for (const g of galItems) {
+            await fbDb.collection('ntd_gallery').doc(g.id).set(g, { merge: true });
+            count++;
+          }
+        }
+        // 4. Subir resultados locales
+        await syncLocalResultsToCloud();
+        await loadGalleryFromCloud();
+        await renderSite();
+        showToast(`Sincronización completa con Firebase (${count} elementos).`);
+      } catch (err) {
+        console.error('Sync all error:', err);
+        showToast('Error al sincronizar. Revisa la consola (F12).');
       }
     }
     function saveConfig() {
@@ -1931,10 +1644,10 @@
       const setLogo = async (elId) => {
         const el = document.getElementById(elId);
         if (!el) return;
-        if (siteConfig.hasCustomLogo && db) {
-          const rec = await idbGet('media', 'custom_logo');
-          if (rec && rec.data) {
-            el.innerHTML = `<img src="${rec.data}" alt="${escapeHtml(siteConfig.brandName)}" class="w-full h-full object-contain" />`;
+        if (siteConfig.hasCustomLogo) {
+          const dataUrl = await getMediaData('custom_logo');
+          if (dataUrl) {
+            el.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(siteConfig.brandName)}" class="w-full h-full object-contain" />`;
             return;
           }
         }
@@ -1980,10 +1693,10 @@
       if (srvGrid) {
         const srvCards = await Promise.all((siteConfig.services || []).map(async (srv) => {
           let imgHtml = '';
-          if (srv.imageKey && db) {
-            const rec = await idbGet('media', srv.imageKey);
-            if (rec && rec.data) {
-              imgHtml = `<div class="h-44 rounded-xl overflow-hidden mb-5 border border-slate-200"><img src="${rec.data}" alt="${escapeHtml(srv.title)}" class="w-full h-full object-cover" /></div>`;
+          if (srv.imageKey) {
+            const dataUrl = await getMediaData(srv.imageKey);
+            if (dataUrl) {
+              imgHtml = `<div class="h-44 rounded-xl overflow-hidden mb-5 border border-slate-200"><img src="${dataUrl}" alt="${escapeHtml(srv.title)}" class="w-full h-full object-cover" /></div>`;
             }
           }
           const bullets = (srv.bullets || '').split(',').map((b) => b.trim()).filter(Boolean);
@@ -2005,16 +1718,16 @@
         let logoInner = `<span class="font-display text-2xl font-extrabold text-white">${escapeHtml(ev.code || 'SV')}</span>`;
         if (ev.logoUrl) {
           logoInner = `<img src="${escapeHtml(ev.logoUrl)}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-contain p-1 bg-white" />`;
-        } else if (ev.logoKey && db) {
-          const rec = await idbGet('media', ev.logoKey);
-          if (rec && rec.data) logoInner = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-contain p-1 bg-white" />`;
+        } else if (ev.logoKey) {
+          const dataUrl = await getMediaData(ev.logoKey);
+          if (dataUrl) logoInner = `<img src="${dataUrl}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-contain p-1 bg-white" />`;
         }
 
         let bannerHtml = '';
-        if (ev.imageKey && db) {
-          const rec = await idbGet('media', ev.imageKey);
-          if (rec && rec.data) {
-            bannerHtml = `<div class="h-36 overflow-hidden border-b border-slate-200"><img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-cover" /></div>`;
+        if (ev.imageKey) {
+          const dataUrl = await getMediaData(ev.imageKey);
+          if (dataUrl) {
+            bannerHtml = `<div class="h-36 overflow-hidden border-b border-slate-200"><img src="${dataUrl}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-cover" /></div>`;
           }
         }
 
@@ -2094,7 +1807,7 @@
     }
 
     async function renderGallery() {
-      const items = db ? (await idbGetAll('gallery')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      const items = await getAllCombinedGallery();
       const grid = document.getElementById('gallery-grid');
       const empty = document.getElementById('gallery-empty');
       const homePreview = document.getElementById('home-gallery-preview');
@@ -2122,8 +1835,8 @@
     }
 
     async function openLightbox(id) {
-      if (!db) return;
-      const item = await idbGet('gallery', id);
+      const items = await getAllCombinedGallery();
+      const item = items.find((x) => x.id === id);
       if (!item) return;
       document.getElementById('lightbox-img').src = item.data;
       document.getElementById('lightbox-title').textContent = item.title || '';
@@ -2566,11 +2279,15 @@
     // Logo & General
     async function handleLogoUpload(e) {
       const file = e.target.files[0]; if (!file) return;
-      await idbPut('media', { key: 'custom_logo', data: await compressImage(file, 400, 0.9) });
-      siteConfig.hasCustomLogo = true; saveConfig(); await renderSite(); showToast('Logo actualizado.');
+      const dataUrl = await compressImage(file, 400, 0.9);
+      if (db) await idbPut('media', { key: 'custom_logo', data: dataUrl });
+      await saveMediaToCloud('custom_logo', dataUrl);
+      siteConfig.hasCustomLogo = true; saveConfig(); await renderSite(); showToast('Logo actualizado en Firebase.');
     }
     async function resetCustomLogo() {
-      await idbDelete('media', 'custom_logo');
+      if (db) await idbDelete('media', 'custom_logo');
+      delete cloudMediaCache['custom_logo'];
+      if (fbDb) { try { await fbDb.collection('ntd_media').doc('custom_logo').delete(); } catch {} }
       siteConfig.hasCustomLogo = false; saveConfig(); await renderSite(); showToast('Logo restaurado al SVG.');
     }
     function saveGeneralTab() {
@@ -2656,14 +2373,18 @@
     async function handleEventLogoUpload(e, i) {
       const f = e.target.files[0]; if (!f) return;
       const key = `event_logo_${siteConfig.events[i].id}`;
-      await idbPut('media', { key, data: await compressImage(f, 400, 0.88) });
-      siteConfig.events[i].logoKey = key; saveConfig(); await renderSite(); showToast('Logo de carrera guardado.');
+      const dataUrl = await compressImage(f, 400, 0.88);
+      if (db) await idbPut('media', { key, data: dataUrl });
+      await saveMediaToCloud(key, dataUrl);
+      siteConfig.events[i].logoKey = key; saveConfig(); await renderSite(); showToast('Logo de carrera guardado en Firebase.');
     }
     async function handleEventImageUpload(e, i) {
       const f = e.target.files[0]; if (!f) return;
       const key = `event_${siteConfig.events[i].id}`;
-      await idbPut('media', { key, data: await compressImage(f, 1000, 0.8) });
-      siteConfig.events[i].imageKey = key; saveConfig(); await renderSite(); showToast('Banner guardado.');
+      const dataUrl = await compressImage(f, 1000, 0.8);
+      if (db) await idbPut('media', { key, data: dataUrl });
+      await saveMediaToCloud(key, dataUrl);
+      siteConfig.events[i].imageKey = key; saveConfig(); await renderSite(); showToast('Banner guardado en Firebase.');
     }
     function saveEventsTab() {
       document.querySelectorAll('#adm-events-list > div').forEach((row, i) => {
@@ -2684,13 +2405,24 @@
       const title = document.getElementById('gal-input-title').value.trim();
       const eventName = document.getElementById('gal-input-event').value.trim();
       for (const file of files) {
-        await idbPut('gallery', { id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title: title || file.name.replace(/\.[^.]+$/, ''), event: eventName || 'New Track Digital', data: await compressImage(file, 1200, 0.78), createdAt: Date.now() });
+        const rec = {
+          id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: title || file.name.replace(/\.[^.]+$/, ''),
+          event: eventName || 'New Track Digital',
+          data: await compressImage(file, 1000, 0.72),
+          createdAt: Date.now()
+        };
+        if (db) await idbPut('gallery', rec);
+        if (fbDb) {
+          try { await fbDb.collection('ntd_gallery').doc(rec.id).set(rec, { merge: true }); } catch (err) { console.warn('Firestore gallery save:', err); }
+        }
       }
+      await loadGalleryFromCloud();
       e.target.value = ''; document.getElementById('gal-input-title').value = '';
-      await renderGallery(); await renderAdminGallery(); showToast(`${files.length} foto(s) subida(s).`);
+      await renderGallery(); await renderAdminGallery(); showToast(`${files.length} foto(s) subida(s) a Firebase.`);
     }
     async function renderAdminGallery() {
-      const items = (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt);
+      const items = await getAllCombinedGallery();
       document.getElementById('adm-gallery-grid').innerHTML = items.map((it) => `
         <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slatebg">
           <img src="${it.data}" class="w-full h-24 object-cover" />
@@ -2698,7 +2430,12 @@
           <button type="button" onclick="deleteGalleryItem('${it.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-racing-red text-white text-xs font-bold cursor-pointer">✕</button>
         </div>`).join('');
     }
-    async function deleteGalleryItem(id) { await idbDelete('gallery', id); await renderGallery(); await renderAdminGallery(); showToast('Foto eliminada.'); }
+    async function deleteGalleryItem(id) {
+      if (db) await idbDelete('gallery', id);
+      if (fbDb) { try { await fbDb.collection('ntd_gallery').doc(id).delete(); } catch {} }
+      cloudGalleryCache = cloudGalleryCache.filter((x) => x.id !== id);
+      await renderGallery(); await renderAdminGallery(); showToast('Foto eliminada.');
+    }
 
     // Results (Admin Local + Firebase Cloud)
     document.getElementById('adm-result-form').addEventListener('submit', async (e) => {
@@ -2923,6 +2660,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       try { await openDB(); } catch (err) { console.warn('IndexedDB:', err); }
       try { await loadConfigFromCloud(); } catch (err) { console.warn('Cloud load:', err); }
+      try { await loadGalleryFromCloud(); } catch (err) { console.warn('Cloud gallery:', err); }
       try { await loadResultsFromCloud(); } catch (err) { console.warn('Cloud results:', err); }
       await renderSite();
       const hash = location.hash.replace('#', '');
