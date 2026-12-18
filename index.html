@@ -1731,6 +1731,24 @@
     // ==================== SOCIAL ICONS ====================
     function renderSocialLinks() {
       const s = siteConfig.social || {};
+      const isFilled = (url) => {
+        if (!url) return false;
+        const clean = url.trim().toLowerCase();
+        if (!clean || clean === '#' || clean === 'https://' || clean === 'http://') return false;
+        // Ocultar URLs genéricas de ejemplo sin usuario/página específica
+        const emptyPlaceholders = [
+          'https://facebook.com/',
+          'https://facebook.com',
+          'https://instagram.com/',
+          'https://instagram.com',
+          'https://tiktok.com/',
+          'https://tiktok.com',
+          'https://youtube.com/',
+          'https://youtube.com'
+        ];
+        return !emptyPlaceholders.includes(clean);
+      };
+
       const defs = [
         { key: 'facebook', label: 'Facebook', bg: 'bg-[#1877F2]', svg: '<path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>' },
         { key: 'instagram', label: 'Instagram', bg: 'bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]', svg: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>' },
@@ -1738,342 +1756,317 @@
         { key: 'youtube', label: 'YouTube', bg: 'bg-[#FF0000]', svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>' },
         { key: 'whatsapp', label: 'WhatsApp', bg: 'bg-[#25D366]', svg: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>' }
       ];
-      const html = defs
-        .filter((d) => s[d.key] && s[d.key].trim() !== '')
+      const activeDefs = defs.filter((d) => isFilled(s[d.key]));
+      const html = activeDefs
         .map((d) => `
           <a href="${escapeHtml(s[d.key])}" target="_blank" rel="noopener" aria-label="${d.label}" title="${d.label}" class="${d.bg} text-white w-9 h-9 rounded-xl flex items-center justify-center shadow hover:scale-110 transition-transform">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d.svg}</svg>
           </a>
         `).join('');
-      document.getElementById('social-links-page').innerHTML = html;
-      document.getElementById('social-links-footer').innerHTML = html;
-    }
 
-    // ==================== RENDER CUSTOM PAGES ====================
-    async function renderCustomPages() {
-      const container = document.getElementById('custom-pages-container');
-      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
-      const pagesHtml = await Promise.all(siteConfig.customPages.map(async (cp) => {
-        const hasText = (cp.content || '').trim().length > 0;
-        let imgHtml = '';
-        if (cp.imageKey && db) {
-          const rec = await idbGet('media', cp.imageKey);
-          if (rec && rec.data) {
-            imgHtml = `<img src="${rec.data}" alt="${escapeHtml(cp.title)}" class="w-full max-w-3xl mx-auto rounded-2xl shadow-xl mb-8 object-cover max-h-[420px]" />`;
-          }
-        }
-        const isEmpty = !hasText && !imgHtml;
-        return `
-          <section id="page-${escapeHtml(cp.id)}" class="page-view bg-slatebg py-16 sm:py-20 min-h-[70vh] ${currentPage === cp.id ? 'active-page' : ''}">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="text-center mb-10">
-                <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">New Track Digital</span>
-                <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">${escapeHtml(cp.title)}</h1>
-              </div>
-              ${isEmpty ? `
-                <div class="max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
-                  <div class="track-lines"></div>
-                  <div class="relative z-10 space-y-4">
-                    <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase">${t.comingSoon}</span>
-                    <h2 class="font-display text-4xl font-extrabold uppercase">Sección en Construcción</h2>
-                    <p class="text-slate-300 text-sm">Estamos preparando el contenido de esta sección. ¡Vuelve pronto!</p>
-                  </div>
-                </div>
-              ` : `
-                <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-card border border-slate-200">
-                  ${imgHtml}
-                  <div class="text-slate-700 text-base leading-relaxed whitespace-pre-line">${escapeHtml(cp.content)}</div>
-                </div>
-              `}
-            </div>
-          </section>
-        `;
-      }));
-      container.innerHTML = pagesHtml.join('');
-    }
-
-    // ==================== RENDER SITE ====================
-    async function renderSite() {
-      document.getElementById('nav-brand-short').textContent = siteConfig.brandShort;
-      document.getElementById('nav-brand-name').textContent = siteConfig.brandName;
-      document.getElementById('hero-eyebrow').textContent = siteConfig.eyebrow;
-      document.getElementById('hero-title-1').textContent = siteConfig.title1;
-      document.getElementById('hero-title-2').textContent = siteConfig.title2;
-      document.getElementById('hero-subtitle').textContent = siteConfig.subtitle;
-      document.getElementById('hero-btn-1').textContent = siteConfig.heroBtn1;
-      document.getElementById('hero-btn-2').textContent = siteConfig.heroBtn2;
-
-      const gp = siteConfig.googlePlayUrl || '#';
-      const ap = siteConfig.appStoreUrl || '#';
-      document.getElementById('home-app-google-link').href = gp;
-      document.getElementById('home-app-apple-link').href = ap;
-      document.getElementById('page-app-google-link').href = gp;
-      document.getElementById('page-app-apple-link').href = ap;
-
-      document.getElementById('contact-email-display').textContent = siteConfig.email;
-      document.getElementById('contact-phone-display').textContent = siteConfig.phone;
-      document.getElementById('footer-copyright').textContent = siteConfig.copyright;
-
-      const loc = siteConfig.location || DEFAULT_CONFIG.location;
-      document.getElementById('loc-address-page').textContent = loc.address;
-      document.getElementById('loc-hours-page').textContent = loc.hours;
-      document.getElementById('loc-phone-page').textContent = siteConfig.phone;
-      document.getElementById('loc-email-page').textContent = siteConfig.email;
-      document.getElementById('loc-address-home').textContent = loc.address;
-      document.getElementById('loc-hours-home').textContent = loc.hours;
-      document.getElementById('footer-address').textContent = loc.address;
-      document.getElementById('map-iframe-page').src = loc.mapEmbedUrl;
-      document.getElementById('map-iframe-home').src = loc.mapEmbedUrl;
-
-      let logoHtml = DEFAULT_LOGO_SVG;
-      if (siteConfig.hasCustomLogo && db) {
-        const logoRec = await idbGet('media', 'custom_logo');
-        if (logoRec && logoRec.data) logoHtml = `<img src="${logoRec.data}" alt="Logo" class="w-full h-full object-contain" />`;
+      const pageContainer = document.getElementById('social-links-page');
+      const footerContainer = document.getElementById('social-links-footer');
+      if (pageContainer) {
+        pageContainer.innerHTML = html;
+        const pageLabel = pageContainer.previousElementSibling;
+        if (pageLabel) pageLabel.classList.toggle('hidden', activeDefs.length === 0);
       }
-      document.getElementById('brand-logo-container').innerHTML = logoHtml;
-      document.getElementById('bib-logo-slot').innerHTML = logoHtml;
-      const admLogoPrev = document.getElementById('adm-logo-preview');
-      if (admLogoPrev) admLogoPrev.innerHTML = logoHtml;
-
-      document.getElementById('stats-grid').innerHTML = siteConfig.stats.slice(0, 3).map((s) => `
-        <div class="px-4 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-          <div class="font-display text-4xl sm:text-5xl font-extrabold ${s.color || 'text-white'}">${escapeHtml(s.value)}</div>
-          <div class="text-xs sm:text-sm text-slate-300 mt-1 uppercase tracking-wider font-medium">${escapeHtml(s.label)}</div>
-        </div>
-      `).join('');
-
-      const srvGrid = document.getElementById('services-grid');
-      srvGrid.innerHTML = (await Promise.all(siteConfig.services.map(async (srv) => {
-        let imgHtml = '';
-        if (srv.imageKey && db) {
-          const rec = await idbGet('media', srv.imageKey);
-          if (rec && rec.data) imgHtml = `<img src="${rec.data}" alt="${escapeHtml(srv.title)}" class="w-full h-40 object-cover rounded-xl mb-5 border border-slate-200" />`;
-        }
-        const bullets = (srv.bullets || '').split(',').map((b) => b.trim()).filter(Boolean);
-        return `
-          <div class="group rounded-2xl bg-slatebg border border-slate-200/80 p-7 shadow-card hover:-translate-y-1.5 hover:border-electric-bright/40 transition-all duration-300">
-            ${imgHtml || `<div class="w-14 h-14 rounded-xl bg-navy-900 text-white flex items-center justify-center mb-5 group-hover:bg-racing-red transition-colors shadow-lg">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>`}
-            <h3 class="font-heading text-xl font-extrabold text-navy-900 mb-2.5">${escapeHtml(srv.title)}</h3>
-            <p class="text-slate-600 text-sm leading-relaxed mb-4">${escapeHtml(srv.desc)}</p>
-            <ul class="space-y-1.5 text-xs font-medium text-slate-700">
-              ${bullets.map((b) => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-racing-red"></span>${escapeHtml(b)}</li>`).join('')}
-            </ul>
-          </div>`;
-      }))).join('');
-
-      const evCards = await Promise.all(siteConfig.events.map(async (ev) => {
-        const isOpen = (ev.status || '').toLowerCase().includes('abierta');
-        const badgeCls = isOpen ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-electric-bright border-blue-200';
-        let bannerHtml = '';
-        if (ev.imageKey && db) {
-          const rec = await idbGet('media', ev.imageKey);
-          if (rec && rec.data) bannerHtml = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-40 object-cover rounded-xl mb-4" />`;
-        }
-        let logoHtml = `<div class="w-12 h-12 rounded-xl bg-navy-900 text-white font-display font-extrabold text-xl flex items-center justify-center flex-shrink-0 group-hover:bg-racing-red transition-colors">${escapeHtml(ev.code)}</div>`;
-        if (ev.logoUrl) {
-          logoHtml = `<div class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden"><img src="${escapeHtml(ev.logoUrl)}" alt="Logo ${escapeHtml(ev.name)}" class="w-full h-full object-contain" /></div>`;
-        } else if (ev.logoKey && db) {
-          const logoRec = await idbGet('media', ev.logoKey);
-          if (logoRec && logoRec.data) {
-            logoHtml = `<div class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center flex-shrink-0 shadow-sm overflow-hidden"><img src="${logoRec.data}" alt="Logo ${escapeHtml(ev.name)}" class="w-full h-full object-contain" /></div>`;
-          }
-        }
-        return `
-          <div class="group rounded-2xl bg-slatebg border border-slate-200/80 p-6 hover:bg-white hover:shadow-card hover:border-racing-red/30 transition-all duration-300">
-            ${bannerHtml}
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex items-start gap-4">
-                ${logoHtml}
-                <div>
-                  <h3 class="font-heading text-lg font-extrabold text-navy-900 leading-tight">${escapeHtml(ev.name)}</h3>
-                  <p class="text-sm text-slate-600 mt-1">${escapeHtml(ev.date)} · ${escapeHtml(ev.location)}</p>
-                  <div class="flex flex-wrap items-center gap-2 mt-3">
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(ev.status)}</span>
-                    ${ev.distances ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${escapeHtml(ev.distances)}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <button onclick="openQuoteModal('${escapeHtml(ev.name)}')" class="text-xs font-bold text-slate-400 hover:text-racing-red transition-colors mt-1 cursor-pointer">→</button>
-            </div>
-          </div>`;
-      }));
-      document.getElementById('events-grid').innerHTML = evCards.join('');
-      document.getElementById('home-events-preview').innerHTML = evCards.slice(0, 2).join('');
-
-      await renderCustomPages();
-      applyTranslations();
-      renderNavMenus();
-      renderSocialLinks();
-      await renderGallery();
-      await renderResults();
-    }
-
-    // ==================== GALLERY ====================
-    async function renderGallery() {
-      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
-      const items = db ? (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt) : [];
-      const grid = document.getElementById('gallery-grid');
-      const empty = document.getElementById('gallery-empty');
-      const homePrev = document.getElementById('home-gallery-preview');
-
-      if (!items.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        if (homePrev) {
-          homePrev.innerHTML = `
-            <div class="sm:col-span-2 lg:col-span-3 rounded-2xl bg-navy-900 text-white p-8 text-center border border-white/10">
-              <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-[10px] tracking-[0.2em] uppercase mb-2">${t.comingSoon}</span>
-              <p class="font-display text-2xl font-extrabold uppercase">${t.galleryEmptyTitle}</p>
-            </div>`;
-        }
-        return;
+      if (footerContainer) {
+        footerContainer.innerHTML = html;
+        const footerCol = footerContainer.parentElement;
+        if (footerCol) footerCol.classList.toggle('hidden', activeDefs.length === 0);
       }
+    }
 
-      empty.classList.add('hidden');
-      const cardsHtml = items.map((item) => `
-        <div onclick="openLightbox('${item.id}')" class="group relative rounded-2xl overflow-hidden bg-navy-900 shadow-card cursor-pointer aspect-[4/3]">
-          <img src="${item.data}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent opacity-90 p-4 flex flex-col justify-end">
-            <h4 class="font-heading font-bold text-white text-sm leading-tight">${escapeHtml(item.title || 'Foto del evento')}</h4>
-            <p class="text-[11px] text-slate-300 uppercase tracking-wider">${escapeHtml(item.event || 'New Track Digital')}</p>
-          </div>
-        </div>
-      `);
-      grid.innerHTML = cardsHtml.join('');
-      if (homePrev) homePrev.innerHTML = cardsHtml.slice(0, 3).join('');
-    }
-    async function openLightbox(id) {
-      const item = await idbGet('gallery', id);
-      if (!item) return;
-      document.getElementById('lightbox-img').src = item.data;
-      document.getElementById('lightbox-title').textContent = item.title || 'Foto del evento';
-      document.getElementById('lightbox-event').textContent = item.event || 'New Track Digital';
-      document.getElementById('lightbox').classList.remove('hidden');
-      document.getElementById('lightbox').classList.add('flex');
-    }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.add('hidden');
-      document.getElementById('lightbox').classList.remove('flex');
-    }
-    document.getElementById('lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
-
-    // ==================== RESULTS ====================
+    // ==================== CORE RENDERING FUNCTIONS ====================
     async function getAllCombinedResults() {
       const localItems = db ? await idbGetAll('results') : [];
       return [...PUBLIC_RESULTS, ...localItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
-    async function renderResults(filterText = '') {
-      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
-      const q = (filterText || '').trim().toLowerCase();
+    async function renderSite() {
+      applyTranslations();
+      renderNavMenus();
+
+      // Brand & Header
+      document.getElementById('nav-brand-short').textContent = siteConfig.brandShort || 'NTD';
+      document.getElementById('nav-brand-name').textContent = siteConfig.brandName || 'New Track Digital';
+
+      let logoHtml = DEFAULT_LOGO_SVG;
+      if (siteConfig.hasCustomLogo && db) {
+        const rec = await idbGet('media', 'custom_logo');
+        if (rec && rec.data) logoHtml = `<img src="${rec.data}" alt="Logo" class="w-full h-full object-contain" />`;
+      }
+      const brandLogo = document.getElementById('brand-logo-container');
+      if (brandLogo) brandLogo.innerHTML = logoHtml;
+      const bibLogo = document.getElementById('bib-logo-slot');
+      if (bibLogo) bibLogo.innerHTML = logoHtml;
+      const admLogo = document.getElementById('adm-logo-preview');
+      if (admLogo) admLogo.innerHTML = logoHtml;
+
+      // Hero
+      document.getElementById('hero-eyebrow').textContent = siteConfig.eyebrow || '';
+      document.getElementById('hero-title-1').textContent = siteConfig.title1 || '';
+      document.getElementById('hero-title-2').textContent = siteConfig.title2 || '';
+      document.getElementById('hero-subtitle').textContent = siteConfig.subtitle || '';
+      document.getElementById('hero-btn-1').textContent = siteConfig.heroBtn1 || 'COTIZA TU EVENTO';
+      document.getElementById('hero-btn-2').textContent = siteConfig.heroBtn2 || 'VER RESULTADOS';
+
+      // App Links
+      const gPlay = siteConfig.googlePlayUrl || '#';
+      const aStore = siteConfig.appStoreUrl || '#';
+      ['home-app-google-link', 'page-app-google-link'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = gPlay;
+      });
+      ['home-app-apple-link', 'page-app-apple-link'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = aStore;
+      });
+
+      // Stats
+      const statsGrid = document.getElementById('stats-grid');
+      if (statsGrid) {
+        statsGrid.innerHTML = (siteConfig.stats || []).slice(0, 3).map((s) => `
+          <div class="p-4">
+            <div class="font-display text-4xl sm:text-5xl font-extrabold ${s.color || 'text-white'}">${escapeHtml(s.value)}</div>
+            <div class="text-xs font-heading font-bold uppercase tracking-[0.18em] text-slate-300 mt-1">${escapeHtml(s.label)}</div>
+          </div>
+        `).join('');
+      }
+
+      // Services
+      const srvGrid = document.getElementById('services-grid');
+      if (srvGrid) {
+        const srvCards = await Promise.all((siteConfig.services || []).map(async (srv) => {
+          let imgHtml = '';
+          if (srv.imageKey && db) {
+            const rec = await idbGet('media', srv.imageKey);
+            if (rec && rec.data) {
+              imgHtml = `<div class="h-44 rounded-xl overflow-hidden mb-5 border border-slate-200"><img src="${rec.data}" alt="${escapeHtml(srv.title)}" class="w-full h-full object-cover" /></div>`;
+            }
+          }
+          const bullets = (srv.bullets || '').split(',').map((b) => b.trim()).filter(Boolean);
+          return `
+            <div class="rounded-2xl bg-slatebg border border-slate-200 p-7 shadow-card hover:-translate-y-1 transition-all flex flex-col">
+              ${imgHtml}
+              <h3 class="font-display text-3xl font-extrabold uppercase text-navy-900 mb-2">${escapeHtml(srv.title)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">${escapeHtml(srv.desc)}</p>
+              <ul class="mt-auto space-y-2 text-xs font-semibold text-navy-900">
+                ${bullets.map((b) => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-racing-red"></span>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+            </div>`;
+        }));
+        srvGrid.innerHTML = srvCards.join('');
+      }
+
+      // Events (Home preview & Full page)
+      const evCards = await Promise.all((siteConfig.events || []).map(async (ev) => {
+        let logoInner = `<span class="font-display text-2xl font-extrabold text-white">${escapeHtml(ev.code || 'SV')}</span>`;
+        if (ev.logoUrl) {
+          logoInner = `<img src="${escapeHtml(ev.logoUrl)}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-contain p-1 bg-white" />`;
+        } else if (ev.logoKey && db) {
+          const rec = await idbGet('media', ev.logoKey);
+          if (rec && rec.data) logoInner = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-contain p-1 bg-white" />`;
+        }
+
+        let bannerHtml = '';
+        if (ev.imageKey && db) {
+          const rec = await idbGet('media', ev.imageKey);
+          if (rec && rec.data) {
+            bannerHtml = `<div class="h-36 overflow-hidden border-b border-slate-200"><img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-full object-cover" /></div>`;
+          }
+        }
+
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 shadow-card overflow-hidden hover:border-electric-blue transition-all">
+            ${bannerHtml}
+            <div class="p-6 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-navy-900 flex-shrink-0 flex items-center justify-center overflow-hidden shadow-md border border-slate-200">
+                ${logoInner}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display text-2xl font-extrabold uppercase text-navy-900 truncate">${escapeHtml(ev.name)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-racing-red/10 text-racing-red text-[10px] font-bold uppercase tracking-wider">${escapeHtml(ev.status)}</span>
+                </div>
+                <p class="text-xs font-semibold text-slate-600 mt-1">${escapeHtml(ev.date)} · ${escapeHtml(ev.location)}</p>
+                ${ev.distances ? `<p class="text-xs font-mono font-bold text-electric-blue mt-1">${escapeHtml(ev.distances)}</p>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }));
+      const evGrid = document.getElementById('events-grid');
+      if (evGrid) evGrid.innerHTML = evCards.join('');
+      const homeEvPreview = document.getElementById('home-events-preview');
+      if (homeEvPreview) homeEvPreview.innerHTML = evCards.slice(0, 2).join('');
+
+      // Location & Footer
+      const loc = siteConfig.location || {};
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
+      setTxt('loc-address-home', loc.address);
+      setTxt('loc-hours-home', loc.hours);
+      setTxt('loc-address-page', loc.address);
+      setTxt('loc-hours-page', loc.hours);
+      setTxt('loc-phone-page', siteConfig.phone);
+      setTxt('loc-email-page', siteConfig.email);
+      setTxt('footer-address', loc.address);
+      setTxt('contact-email-display', siteConfig.email);
+      setTxt('contact-phone-display', siteConfig.phone);
+      setTxt('footer-copyright', siteConfig.copyright);
+
+      if (loc.mapEmbedUrl) {
+        const mh = document.getElementById('map-iframe-home');
+        if (mh && mh.src !== loc.mapEmbedUrl) mh.src = loc.mapEmbedUrl;
+        const mp = document.getElementById('map-iframe-page');
+        if (mp && mp.src !== loc.mapEmbedUrl) mp.src = loc.mapEmbedUrl;
+      }
+
+      // Custom Pages
+      const cpContainer = document.getElementById('custom-pages-container');
+      if (cpContainer) {
+        const cpHtml = await Promise.all((siteConfig.customPages || []).map(async (cp) => {
+          let imgHtml = '';
+          if (cp.imageKey && db) {
+            const rec = await idbGet('media', cp.imageKey);
+            if (rec && rec.data) imgHtml = `<img src="${rec.data}" alt="${escapeHtml(cp.title)}" class="w-full max-h-96 object-cover rounded-2xl mb-6 border border-slate-200" />`;
+          }
+          const bodyHtml = cp.content && cp.content.trim()
+            ? `<div class="prose max-w-none text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(cp.content)}</div>`
+            : `<div class="max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10">
+                <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase">Próximamente</span>
+                <h2 class="font-display text-4xl font-extrabold uppercase mt-3">${escapeHtml(cp.title)}</h2>
+              </div>`;
+          return `
+            <section id="page-${escapeHtml(cp.id)}" class="page-view bg-white py-16 sm:py-20 min-h-[70vh]">
+              <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="font-display text-5xl font-extrabold uppercase text-navy-900 mb-6">${escapeHtml(cp.title)}</h1>
+                ${imgHtml}
+                ${bodyHtml}
+              </div>
+            </section>`;
+        }));
+        cpContainer.innerHTML = cpHtml.join('');
+      }
+
+      renderSocialLinks();
+      await renderGallery();
+      await renderResults((document.getElementById('results-search') || {}).value || '');
+    }
+
+    async function renderGallery() {
+      const items = db ? (await idbGetAll('gallery')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      const grid = document.getElementById('gallery-grid');
+      const empty = document.getElementById('gallery-empty');
+      const homePreview = document.getElementById('home-gallery-preview');
+
+      const buildCard = (it) => `
+        <div onclick="openLightbox('${escapeHtml(it.id)}')" class="group cursor-pointer rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-card hover:-translate-y-1 transition-all">
+          <div class="h-52 overflow-hidden bg-slate-100">
+            <img src="${it.data}" alt="${escapeHtml(it.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          </div>
+          <div class="p-4">
+            <p class="font-display text-xl font-extrabold uppercase text-navy-900 truncate">${escapeHtml(it.title)}</p>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">${escapeHtml(it.event)}</p>
+          </div>
+        </div>`;
+
+      if (!items.length) {
+        if (grid) grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        if (homePreview) homePreview.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 text-center py-10 px-6 rounded-2xl bg-slatebg border border-slate-200 text-slate-500 text-sm font-semibold">Próximamente fotos oficiales de nuestros eventos.</div>`;
+      } else {
+        if (empty) empty.classList.add('hidden');
+        if (grid) grid.innerHTML = items.map(buildCard).join('');
+        if (homePreview) homePreview.innerHTML = items.slice(0, 3).map(buildCard).join('');
+      }
+    }
+
+    async function openLightbox(id) {
+      if (!db) return;
+      const item = await idbGet('gallery', id);
+      if (!item) return;
+      document.getElementById('lightbox-img').src = item.data;
+      document.getElementById('lightbox-title').textContent = item.title || '';
+      document.getElementById('lightbox-event').textContent = item.event || '';
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      if (!lb) return;
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+    const lbEl = document.getElementById('lightbox');
+    if (lbEl) lbEl.addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
+
+    async function renderResults(query = '') {
+      const q = (query || '').trim().toLowerCase();
       const allItems = await getAllCombinedResults();
-      const items = allItems.filter((r) => !q || `${r.event || ''} ${r.category || ''} ${r.date || ''} ${r.fileName || ''}`.toLowerCase().includes(q));
+      const filtered = allItems.filter((r) => {
+        if (!q) return true;
+        return `${r.event || ''} ${r.category || ''} ${r.date || ''} ${r.fileName || ''}`.toLowerCase().includes(q);
+      });
+
       const list = document.getElementById('results-list');
       const empty = document.getElementById('results-empty');
-      const homePrev = document.getElementById('home-results-preview');
+      const homePreview = document.getElementById('home-results-preview');
 
-      // Agrupar resultados por Carrera + Fecha
-      const groupItems = (arr) => {
+      // Agrupar resultados por carrera y fecha
+      const groupByEvent = (items) => {
         const map = new Map();
-        arr.forEach((r) => {
-          const eventName = (r.event || 'Evento sin nombre').trim();
-          const eventDate = (r.date || 'Fecha por confirmar').trim();
-          const key = `${eventName.toLowerCase()}__${eventDate.toLowerCase()}`;
-          if (!map.has(key)) {
-            map.set(key, {
-              event: eventName,
-              date: eventDate,
-              coverData: r.coverData || '',
-              items: []
-            });
-          }
-          const grp = map.get(key);
-          if (!grp.coverData && r.coverData) grp.coverData = r.coverData;
-          grp.items.push(r);
+        items.forEach((it) => {
+          const key = `${(it.event || 'Evento').trim()}||${(it.date || '').trim()}`;
+          if (!map.has(key)) map.set(key, { event: it.event || 'Evento', date: it.date || '', coverData: it.coverData || '', items: [] });
+          const g = map.get(key);
+          if (!g.coverData && it.coverData) g.coverData = it.coverData;
+          g.items.push(it);
         });
         return Array.from(map.values());
       };
 
-      const buildGroupCard = (grp) => {
-        const coverHtml = grp.coverData
-          ? `<img src="${escapeHtml(grp.coverData)}" alt="${escapeHtml(grp.event)}" class="w-full sm:w-44 h-36 sm:h-auto object-cover rounded-xl flex-shrink-0 border border-slate-200" />`
-          : `<div class="w-full sm:w-36 h-24 sm:h-auto rounded-xl bg-navy-900 text-white flex flex-col items-center justify-center flex-shrink-0 p-4 text-center">
-              <span class="font-display font-extrabold text-2xl tracking-wider leading-none">NTD</span>
-              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red mt-1">Resultados</span>
-            </div>`;
-
-        const categoriesHtml = grp.items.map((r) => {
-          const label = (r.category || r.fileName || 'Ver Tiempos').replace(/\s*·\s*Clasificación Oficial/i, '').trim();
-          const hasExternal = Boolean(r.externalUrl);
-          if (hasExternal) {
-            return `
-              <a href="${escapeHtml(r.externalUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow transition-all">
-                <span>${escapeHtml(label)}</span>
-                <span class="text-[11px] opacity-90">↗</span>
-              </a>`;
-          }
-          const dlBtn = (!r.rows && (r.fileUrl || !r.isPublic))
-            ? (r.fileUrl
-              ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" download class="px-2.5 py-2.5 bg-navy-800 hover:bg-racing-red text-white text-xs font-bold rounded-r-xl border-l border-white/15 transition-colors" title="${t.downloadBtn}">↓</a>`
-              : `<button type="button" onclick="downloadResultFile('${r.id}')" class="px-2.5 py-2.5 bg-navy-800 hover:bg-racing-red text-white text-xs font-bold rounded-r-xl border-l border-white/15 cursor-pointer transition-colors" title="${t.downloadBtn}">↓</button>`)
-            : '';
-
-          return `
-            <div class="inline-flex items-stretch rounded-xl overflow-hidden shadow-sm">
-              <button type="button" onclick="openResultsViewer('${r.id}')" class="inline-flex items-center gap-2 bg-navy-900 hover:bg-electric-blue text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 cursor-pointer transition-all">
-                <span>${escapeHtml(label)}</span>
-                <span class="text-[10px] font-mono bg-white/15 px-1.5 py-0.5 rounded">${r.rows ? `${r.rows.length}` : 'PDF'}</span>
-              </button>
-              ${dlBtn}
-            </div>`;
-        }).join('');
-
+      const renderGroupCard = (g) => {
+        const coverHtml = g.coverData
+          ? `<div class="w-full sm:w-44 h-36 sm:h-auto flex-shrink-0 overflow-hidden bg-slate-100"><img src="${g.coverData}" alt="${escapeHtml(g.event)}" class="w-full h-full object-cover" /></div>`
+          : '';
+        const catButtons = g.items.map((it) => `
+          <button type="button" onclick="openResultsViewer('${escapeHtml(it.id)}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-racing-red text-white text-xs font-bold uppercase tracking-wider shadow cursor-pointer transition-all">
+            <span>${escapeHtml(it.category || it.fileName || 'Ver Tiempos')}</span>
+            <span class="opacity-75">→</span>
+          </button>
+        `).join('');
         return `
-          <div class="rounded-2xl bg-slatebg border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-5 hover:bg-white hover:shadow-card transition-all">
+          <div class="rounded-2xl bg-slatebg border border-slate-200 shadow-card overflow-hidden flex flex-col sm:flex-row">
             ${coverHtml}
-            <div class="flex-1 flex flex-col justify-between gap-4">
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
               <div>
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-racing-red/10 text-racing-red border border-racing-red/20">
-                    ${escapeHtml(grp.date)}
-                  </span>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700">
-                    ${grp.items.length} ${grp.items.length === 1 ? 'categoría' : 'categorías'}
-                  </span>
-                </div>
-                <h3 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-navy-900 leading-tight">${escapeHtml(grp.event)}</h3>
-                <p class="text-xs text-slate-500 mt-1">Selecciona una categoría para buscar tu nombre, dorsal y tiempo oficial:</p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-electric-blue/10 text-electric-blue text-[10px] font-bold uppercase tracking-wider mb-1">${escapeHtml(g.date || 'Oficial')}</span>
+                <h3 class="font-display text-3xl font-extrabold uppercase text-navy-900 leading-tight">${escapeHtml(g.event)}</h3>
               </div>
               <div class="flex flex-wrap gap-2.5">
-                ${categoriesHtml}
+                ${catButtons}
               </div>
             </div>
           </div>`;
       };
 
-      const groupedItems = groupItems(items);
-      const groupedAll = groupItems(allItems);
-
-      if (!groupedItems.length) {
-        list.innerHTML = '';
-        empty.classList.remove('hidden');
+      const groups = groupByEvent(filtered);
+      if (!groups.length) {
+        if (list) list.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
       } else {
-        empty.classList.add('hidden');
-        list.innerHTML = groupedItems.map(buildGroupCard).join('');
+        if (empty) empty.classList.add('hidden');
+        if (list) list.innerHTML = groups.map(renderGroupCard).join('');
       }
 
-      if (homePrev) {
-        if (!groupedAll.length) {
-          homePrev.innerHTML = `
-            <div class="rounded-2xl bg-navy-900 text-white p-8 text-center border border-white/10">
-              <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-[10px] tracking-[0.2em] uppercase mb-2">${t.comingSoon}</span>
-              <p class="font-display text-2xl font-extrabold uppercase">${t.resultsEmptyTitle}</p>
-            </div>`;
-        } else {
-          homePrev.innerHTML = groupedAll.slice(0, 3).map(buildGroupCard).join('');
-        }
+      if (homePreview) {
+        const allGroups = groupByEvent(allItems).slice(0, 2);
+        homePreview.innerHTML = allGroups.length
+          ? allGroups.map(renderGroupCard).join('')
+          : `<div class="text-center py-10 px-6 rounded-2xl bg-white border border-slate-200 text-slate-500 text-sm font-semibold">Próximamente resultados oficiales.</div>`;
       }
     }
 
