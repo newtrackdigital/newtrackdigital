@@ -13,6 +13,13 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF.js para leer resultados PDF en vivo sin descargar -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
   <script>
     tailwind.config = {
       theme: {
@@ -779,6 +786,44 @@
     </div>
   </div>
 
+  <!-- ==================== VISOR DE RESULTADOS PDF ==================== -->
+  <div id="result-viewer-modal" class="fixed inset-0 z-[135] hidden items-center justify-center bg-navy-950/90 p-3 sm:p-6 backdrop-blur-md">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200">
+      <div id="rv-header" class="bg-navy-900 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <img id="rv-cover" src="" alt="Portada" class="hidden w-14 h-14 rounded-xl object-cover border border-white/20 flex-shrink-0" />
+          <div class="min-w-0">
+            <span id="rv-category" class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-racing-red text-white mb-1"></span>
+            <h3 id="rv-title" class="font-display text-2xl sm:text-3xl font-extrabold uppercase truncate"></h3>
+            <p id="rv-meta" class="text-xs text-slate-300 truncate"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeResultViewer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-racing-red text-white text-2xl flex items-center justify-center flex-shrink-0 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="bg-slate-100 border-b border-slate-200 px-5 sm:px-7 py-3 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <input id="rv-search" type="search" oninput="filterResultViewerRows(this.value)" placeholder="Buscar por nombre, dorsal o tiempo (ej. 00:42:18)..." class="w-full sm:w-96 px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+        <div class="flex items-center gap-2">
+          <button type="button" id="rv-download-btn" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Descargar PDF</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6 bg-slatebg">
+        <div id="rv-loading" class="hidden text-center py-10 text-sm font-semibold text-slate-600">Leyendo archivo PDF...</div>
+        <div id="rv-parsed-wrap" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-heading text-xs font-extrabold uppercase tracking-wider text-navy-900">Nombres y Tiempos Detectados</h4>
+            <span id="rv-count" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <div id="rv-rows" class="space-y-2"></div>
+        </div>
+        <div id="rv-pdf-embed-wrap" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-white shadow">
+          <iframe id="rv-pdf-iframe" class="w-full h-[55vh] border-0" title="Vista previa PDF"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL DE COTIZACIÓN ==================== -->
   <div id="quote-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
@@ -966,13 +1011,22 @@
             <div class="grid sm:grid-cols-3 gap-3">
               <input id="res-input-event" type="text" required placeholder="Nombre del Evento" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <input id="res-input-date" type="text" required placeholder="Fecha" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia (ej. 7K, 12K)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 items-center">
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">
+                Archivo de resultados (PDF, CSV, TXT, etc.)
+                <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
+              </label>
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">
+                Portada del resultado (opcional)
+                <input id="res-input-cover" type="file" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-electric-blue file:text-white cursor-pointer" />
+              </label>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
               <button type="submit" class="px-5 py-2.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Publicar Resultado</button>
             </div>
-            <p class="text-[11px] text-slate-500">Si no hay archivos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
+            <p class="text-[11px] text-slate-500">Si subes un PDF, los corredores podrán verlo directamente en la página y buscarse por nombre, dorsal o tiempo. Si no hay archivos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
           </form>
           <div id="adm-results-list" class="space-y-2.5"></div>
         </div>
@@ -1921,18 +1975,27 @@
       const buildRow = (r) => `
         <div class="rounded-2xl bg-slatebg border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white hover:shadow-card transition-all">
           <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center flex-shrink-0 font-display font-bold text-xs uppercase">
-              ${escapeHtml(((r.fileName || 'FILE').split('.').pop() || 'FILE').slice(0, 4))}
-            </div>
+            ${r.coverData ? `
+              <img src="${r.coverData}" alt="${escapeHtml(r.event)}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 border border-slate-200 shadow-sm" />
+            ` : `
+              <div class="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center flex-shrink-0 font-display font-bold text-xs uppercase">
+                ${escapeHtml(((r.fileName || 'FILE').split('.').pop() || 'FILE').slice(0, 4))}
+              </div>
+            `}
             <div>
               <h3 class="font-heading text-base font-extrabold text-navy-900">${escapeHtml(r.event)}</h3>
               <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.date)} · ${escapeHtml(r.category)}</p>
               <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName || '')} (${formatBytes(r.size || 0)})</p>
             </div>
           </div>
-          <button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">
-            ${t.downloadBtn}
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openResultViewer('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-electric-blue hover:bg-navy-900 text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl cursor-pointer transition-all">
+              Ver Tiempos
+            </button>
+            <button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">
+              ${t.downloadBtn}
+            </button>
+          </div>
         </div>
       `;
       if (!allItems.length) {
@@ -1951,6 +2014,119 @@
       list.innerHTML = items.map(buildRow).join('');
     }
     document.getElementById('results-search').addEventListener('input', (e) => renderResults(e.target.value));
+    let currentViewerLines = [];
+    let currentViewerBlobUrl = null;
+
+    async function openResultViewer(id) {
+      const rec = await idbGet('results', id);
+      if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
+
+      const modal = document.getElementById('result-viewer-modal');
+      const cover = document.getElementById('rv-cover');
+      const cat = document.getElementById('rv-category');
+      const title = document.getElementById('rv-title');
+      const meta = document.getElementById('rv-meta');
+      const loading = document.getElementById('rv-loading');
+      const parsedWrap = document.getElementById('rv-parsed-wrap');
+      const embedWrap = document.getElementById('rv-pdf-embed-wrap');
+      const iframe = document.getElementById('rv-pdf-iframe');
+      const dlBtn = document.getElementById('rv-download-btn');
+      const search = document.getElementById('rv-search');
+
+      search.value = '';
+      cat.textContent = rec.category || 'RESULTADOS';
+      title.textContent = rec.event || 'Resultados Oficiales';
+      meta.textContent = `${rec.date || ''} · ${rec.fileName || ''}`;
+      if (rec.coverData) {
+        cover.src = rec.coverData;
+        cover.classList.remove('hidden');
+      } else {
+        cover.classList.add('hidden');
+      }
+      dlBtn.onclick = () => downloadResultFile(id);
+
+      parsedWrap.classList.add('hidden');
+      embedWrap.classList.add('hidden');
+      loading.classList.remove('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (currentViewerBlobUrl) URL.revokeObjectURL(currentViewerBlobUrl);
+      currentViewerBlobUrl = URL.createObjectURL(rec.blob);
+      currentViewerLines = [];
+
+      const isPdf = (rec.mimeType || '').includes('pdf') || (rec.fileName || '').toLowerCase().endsWith('.pdf');
+      const isText = (rec.mimeType || '').startsWith('text/') || /\.(csv|txt)$/i.test(rec.fileName || '');
+
+      try {
+        if (isPdf && window.pdfjsLib) {
+          const buf = await rec.blob.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const lines = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            const byY = new Map();
+            tc.items.forEach((it) => {
+              const y = Math.round(it.transform[5] / 4) * 4;
+              if (!byY.has(y)) byY.set(y, []);
+              byY.get(y).push({ x: it.transform[4], str: it.str });
+            });
+            Array.from(byY.keys()).sort((a, b) => b - a).forEach((y) => {
+              const line = byY.get(y).sort((a, b) => a.x - b.x).map((o) => o.str).join(' ').replace(/\s+/g, ' ').trim();
+              if (line) lines.push(line);
+            });
+          }
+          currentViewerLines = lines;
+          iframe.src = currentViewerBlobUrl;
+          embedWrap.classList.remove('hidden');
+        } else if (isText) {
+          const txt = await rec.blob.text();
+          currentViewerLines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        } else {
+          iframe.src = currentViewerBlobUrl;
+          embedWrap.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.warn('PDF parse error:', err);
+        iframe.src = currentViewerBlobUrl;
+        embedWrap.classList.remove('hidden');
+      }
+
+      loading.classList.add('hidden');
+      if (currentViewerLines.length) {
+        parsedWrap.classList.remove('hidden');
+        filterResultViewerRows('');
+      }
+    }
+
+    function filterResultViewerRows(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const rows = currentViewerLines.filter((l) => !q || l.toLowerCase().includes(q));
+      const wrap = document.getElementById('rv-rows');
+      const count = document.getElementById('rv-count');
+      count.textContent = `${rows.length} línea(s)`;
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-500 text-center">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
+        return;
+      }
+      wrap.innerHTML = rows.slice(0, 300).map((line) => `
+        <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-mono text-navy-900 hover:border-electric-blue transition-colors">
+          ${escapeHtml(line)}
+        </div>
+      `).join('');
+    }
+
+    function closeResultViewer() {
+      const modal = document.getElementById('result-viewer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('rv-pdf-iframe').src = 'about:blank';
+    }
+    document.getElementById('result-viewer-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'result-viewer-modal') closeResultViewer();
+    });
+
     async function downloadResultFile(id) {
       const rec = await idbGet('results', id);
       if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
@@ -2235,7 +2411,23 @@
     document.getElementById('adm-result-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const file = document.getElementById('res-input-file').files[0]; if (!file) return;
-      await idbPut('results', { id: 'res-' + Date.now(), event: document.getElementById('res-input-event').value.trim(), date: document.getElementById('res-input-date').value.trim(), category: document.getElementById('res-input-category').value.trim(), fileName: file.name, mimeType: file.type, size: file.size, blob: file, createdAt: Date.now() });
+      const coverFile = document.getElementById('res-input-cover').files[0];
+      let coverData = '';
+      if (coverFile) {
+        coverData = await compressImage(coverFile, 800, 0.8);
+      }
+      await idbPut('results', {
+        id: 'res-' + Date.now(),
+        event: document.getElementById('res-input-event').value.trim(),
+        date: document.getElementById('res-input-date').value.trim(),
+        category: document.getElementById('res-input-category').value.trim(),
+        fileName: file.name,
+        mimeType: file.type,
+        size: file.size,
+        coverData,
+        blob: file,
+        createdAt: Date.now()
+      });
       e.target.reset(); await renderResults(); await renderAdminResults(); showToast('Resultado publicado.');
     });
     async function renderAdminResults() {
