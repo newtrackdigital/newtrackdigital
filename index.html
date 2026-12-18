@@ -1013,7 +1013,11 @@
             <div class="grid sm:grid-cols-2 gap-3">
               <div><label class="block text-xs font-bold text-slate-600 mb-1">Dirección visible</label><input id="adm-loc-address" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
               <div><label class="block text-xs font-bold text-slate-600 mb-1">Horario de atención</label><input id="adm-loc-hours" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-              <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">URL Embed de Google Maps (src del iframe)</label><input id="adm-loc-map" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" /></div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Coordenadas o Link de Google Maps</label>
+                <input id="adm-loc-map" type="text" placeholder="Ej: 13.9942, -89.5597  o  https://www.google.com/maps/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
+                <p class="text-[11px] text-slate-500 mt-1">Puedes pegar coordenadas (lat, lng), un enlace de Google Maps o un enlace embed.</p>
+              </div>
             </div>
           </div>
           <div class="flex justify-end pt-3 border-t border-slate-200">
@@ -2546,24 +2550,53 @@
             <label class="px-3 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold cursor-pointer">Imagen <input type="file" accept="image/*" class="hidden" onchange="handleCustomPageImage(event, ${i})" /></label>
             <button type="button" onclick="deleteCustomPage(${i})" class="px-3 py-2 rounded-lg bg-racing-red text-white text-xs font-bold cursor-pointer">✕</button>
           </div>
-          <textarea rows="3" placeholder="Deja vacío para mostrar PRÓXIMAMENTE..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-cp-content">${escapeHtml(cp.content || '')}</textarea>
-        </div>`).join('') || '<p class="text-xs text-slate-500">Aún no has creado pestañas personalizadas.</p>';
+          <textarea rows="3" placeholder="Contenido de la página (déjalo vacío para mostrar Próximamente)..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-cp-content">${escapeHtml(cp.content || '')}</textarea>
+        </div>`).join('');
     }
-    function addAdminCustomPage() { siteConfig.customPages.push({ id: 'custom-' + Date.now(), title: 'Nueva Sección', content: '', imageKey: '' }); renderAdminCustomPages(); }
-    function deleteCustomPage(i) { siteConfig.customPages.splice(i, 1); renderAdminCustomPages(); }
+    function addAdminCustomPage() {
+      siteConfig.customPages.push({ id: 'cp-' + Date.now(), title: 'Nueva Pestaña', content: '', imageKey: '' });
+      renderAdminCustomPages();
+    }
+    function deleteCustomPage(i) {
+      siteConfig.customPages.splice(i, 1);
+      renderAdminCustomPages();
+    }
     async function handleCustomPageImage(e, i) {
       const f = e.target.files[0]; if (!f) return;
-      const key = `cpage_${siteConfig.customPages[i].id}`;
+      const key = `custom_page_${siteConfig.customPages[i].id}`;
       await idbPut('media', { key, data: await compressImage(f, 1000, 0.8) });
-      siteConfig.customPages[i].imageKey = key; saveConfig(); await renderSite(); showToast('Imagen de página guardada.');
+      siteConfig.customPages[i].imageKey = key;
+      saveConfig();
+      await renderSite();
+      showToast('Imagen de página guardada.');
     }
     function saveCustomPagesTab() {
       document.querySelectorAll('#adm-pages-list > div').forEach((row, i) => {
-        if (!siteConfig.customPages[i]) return;
-        siteConfig.customPages[i].title = row.querySelector('.adm-cp-title').value;
+        siteConfig.customPages[i].title = row.querySelector('.adm-cp-title').value.trim() || 'Nueva Pestaña';
         siteConfig.customPages[i].content = row.querySelector('.adm-cp-content').value;
       });
-      saveConfig(); renderSite(); showToast('Páginas personalizadas guardadas.');
+      saveConfig();
+      renderSite();
+      showToast('Páginas personalizadas guardadas.');
+    }
+
+    // Convierte coordenadas o un link de Google Maps a una URL válida para iframe
+    function normalizeGoogleMapUrl(input) {
+      const val = (input || '').trim();
+      if (!val) return '';
+      if (val.includes('output=embed') || val.includes('/maps/embed')) return val;
+      // Si son coordenadas: ej. "13.9942, -89.5597"
+      const coordMatch = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      if (coordMatch) {
+        return `https://maps.google.com/maps?q=${coordMatch[1]},${coordMatch[2]}&z=15&output=embed`;
+      }
+      // Si es un link de Google Maps con coordenadas @lat,lng
+      const atMatch = val.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+      if (atMatch) {
+        return `https://maps.google.com/maps?q=${atMatch[1]},${atMatch[2]}&z=15&output=embed`;
+      }
+      // Si es otro link de Google Maps o dirección en texto
+      return `https://maps.google.com/maps?q=${encodeURIComponent(val)}&z=15&output=embed`;
     }
 
     // Social & Map
@@ -2575,7 +2608,9 @@
       siteConfig.social.whatsapp = document.getElementById('adm-soc-wa').value.trim();
       siteConfig.location.address = document.getElementById('adm-loc-address').value.trim();
       siteConfig.location.hours = document.getElementById('adm-loc-hours').value.trim();
-      siteConfig.location.mapEmbedUrl = document.getElementById('adm-loc-map').value.trim();
+      const rawMap = document.getElementById('adm-loc-map').value.trim();
+      siteConfig.location.mapEmbedUrl = normalizeGoogleMapUrl(rawMap);
+      document.getElementById('adm-loc-map').value = siteConfig.location.mapEmbedUrl;
       saveConfig(); renderSite(); showToast('Redes sociales y mapa actualizados.');
     }
 
