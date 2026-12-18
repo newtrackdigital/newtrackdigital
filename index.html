@@ -171,7 +171,7 @@
       <div class="flex items-center justify-between py-3 gap-2">
         <!-- Brand Logo -->
         <a href="#inicio" onclick="event.preventDefault(); navigateTo('inicio')" class="flex items-center gap-2.5 group flex-shrink-0" aria-label="New Track Digital Inicio">
-          <div id="brand-logo-container" class="relative flex items-center justify-center w-11 h-10 bg-white/95 rounded-lg p-1 shadow-md group-hover:scale-105 transition-transform overflow-hidden"></div>
+          <div id="brand-logo-container" class="relative flex items-center justify-center w-12 h-11 bg-transparent rounded-lg p-0.5 group-hover:scale-105 transition-transform overflow-hidden"></div>
           <div class="leading-none">
             <span id="nav-brand-short" class="block font-display text-2xl font-extrabold tracking-wider text-white">NTD</span>
             <span id="nav-brand-name" class="block text-[9px] font-semibold tracking-[0.22em] text-slate-300 uppercase">New Track Digital</span>
@@ -1345,13 +1345,6 @@
     async function getMediaData(key) {
       if (!key) return null;
       if (cloudMediaCache[key]) return cloudMediaCache[key];
-      if (db) {
-        const rec = await idbGet('media', key);
-        if (rec && rec.data) {
-          cloudMediaCache[key] = rec.data;
-          return rec.data;
-        }
-      }
       if (fbDb) {
         try {
           const snap = await fbDb.collection('ntd_media').doc(key).get();
@@ -1363,6 +1356,13 @@
           }
         } catch (err) {
           console.warn('Firestore media get:', err);
+        }
+      }
+      if (db) {
+        const rec = await idbGet('media', key);
+        if (rec && rec.data) {
+          cloudMediaCache[key] = rec.data;
+          return rec.data;
         }
       }
       return null;
@@ -2283,9 +2283,13 @@
     async function handleLogoUpload(e) {
       const file = e.target.files[0]; if (!file) return;
       const dataUrl = await compressImage(file, 400, 0.9, true);
+      cloudMediaCache['custom_logo'] = dataUrl;
       if (db) await idbPut('media', { key: 'custom_logo', data: dataUrl });
       await saveMediaToCloud('custom_logo', dataUrl);
-      siteConfig.hasCustomLogo = true; saveConfig(); await renderSite(); showToast('Logo actualizado en Firebase.');
+      siteConfig.hasCustomLogo = true; saveConfig();
+      await renderSite();
+      e.target.value = '';
+      showToast('Logo actualizado en Firebase.');
     }
     async function resetCustomLogo() {
       if (db) await idbDelete('media', 'custom_logo');
