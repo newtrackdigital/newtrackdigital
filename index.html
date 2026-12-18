@@ -1958,17 +1958,36 @@
     document.getElementById('lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
 
     // ==================== RESULTS ====================
+    // Lista de resultados públicos alojados en tu repositorio de GitHub.
+    // Sube tus PDFs a la carpeta "resultados/" en GitHub y agrégalos aquí:
+    const PUBLIC_RESULTS = [
+      // Ejemplo:
+      // {
+      //   id: 'pub-ultra-7k',
+      //   event: 'UltraES 2027',
+      //   date: '5 de febrero',
+      //   category: '7K',
+      //   fileName: 'ultraes-7k.pdf',
+      //   fileUrl: './resultados/ultraes-7k.pdf',
+      //   coverData: './resultados/portada-7k.jpg',
+      //   mimeType: 'application/pdf',
+      //   size: 0,
+      //   isPublic: true,
+      //   createdAt: 1700000000000
+      // }
+    ];
+
+    async function getAllCombinedResults() {
+      const localItems = db ? await idbGetAll('results') : [];
+      return [...PUBLIC_RESULTS, ...localItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
     async function renderResults(filterText = '') {
       const homeList = document.getElementById('home-results-preview');
       const homeEmpty = document.getElementById('home-results-empty');
-      if (!db) {
-        document.getElementById('results-empty').classList.remove('hidden');
-        if (homeEmpty) homeEmpty.classList.remove('hidden');
-        return;
-      }
       const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
       const q = String(filterText || '').trim().toLowerCase();
-      const allItems = (await idbGetAll('results')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const allItems = await getAllCombinedResults();
       const items = allItems.filter((r) => !q || `${r.event || ''} ${r.category || ''} ${r.date || ''} ${r.fileName || ''}`.toLowerCase().includes(q));
       const list = document.getElementById('results-list');
       const empty = document.getElementById('results-empty');
@@ -1985,7 +2004,7 @@
             <div>
               <h3 class="font-heading text-base font-extrabold text-navy-900">${escapeHtml(r.event)}</h3>
               <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.date)} · ${escapeHtml(r.category)}</p>
-              <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName || '')} (${formatBytes(r.size || 0)})</p>
+              <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName || '')}${r.size ? ` (${formatBytes(r.size)})` : ''}</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2018,8 +2037,9 @@
     let currentViewerBlobUrl = null;
 
     async function openResultViewer(id) {
-      const rec = await idbGet('results', id);
-      if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
+      const pub = PUBLIC_RESULTS.find((r) => r.id === id);
+      let rec = pub ? { ...pub } : (db ? await idbGet('results', id) : null);
+      if (!rec || (!rec.blob && !rec.fileUrl)) { showToast('Archivo no encontrado.'); return; }
 
       const modal = document.getElementById('result-viewer-modal');
       const cover = document.getElementById('rv-cover');
@@ -2052,15 +2072,30 @@
       modal.classList.add('flex');
 
       if (currentViewerBlobUrl) URL.revokeObjectURL(currentViewerBlobUrl);
-      currentViewerBlobUrl = URL.createObjectURL(rec.blob);
+      currentViewerBlobUrl = null;
       currentViewerLines = [];
+
+      let blob = rec.blob || null;
+      if (!blob && rec.fileUrl) {
+        try {
+          const resp = await fetch(rec.fileUrl);
+          if (!resp.ok) throw new Error('No se pudo cargar el archivo');
+          blob = await resp.blob();
+        } catch (fetchErr) {
+          console.warn('Error descargando resultado público:', fetchErr);
+        }
+      }
+
+      if (blob) {
+        currentViewerBlobUrl = URL.createObjectURL(blob);
+      }
 
       const isPdf = (rec.mimeType || '').includes('pdf') || (rec.fileName || '').toLowerCase().endsWith('.pdf');
       const isText = (rec.mimeType || '').startsWith('text/') || /\.(csv|txt)$/i.test(rec.fileName || '');
 
       try {
-        if (isPdf && window.pdfjsLib) {
-          const buf = await rec.blob.arrayBuffer();
+        if (isPdf && blob && window.pdfjsLib) {
+          const buf = await blob.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
           const lines = [];
           for (let p = 1; p <= pdf.numPages; p++) {
@@ -2080,16 +2115,19 @@
           currentViewerLines = lines;
           iframe.src = currentViewerBlobUrl;
           embedWrap.classList.remove('hidden');
-        } else if (isText) {
-          const txt = await rec.blob.text();
+        } else if (isText && blob) {
+          const txt = await blob.text();
           currentViewerLines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        } else {
+        } else if (currentViewerBlobUrl) {
           iframe.src = currentViewerBlobUrl;
+          embedWrap.classList.remove('hidden');
+        } else if (rec.fileUrl) {
+          iframe.src = rec.fileUrl;
           embedWrap.classList.remove('hidden');
         }
       } catch (err) {
         console.warn('PDF parse error:', err);
-        iframe.src = currentViewerBlobUrl;
+        iframe.src = currentViewerBlobUrl || rec.fileUrl || 'about:blank';
         embedWrap.classList.remove('hidden');
       }
 
@@ -2128,7 +2166,20 @@
     });
 
     async function downloadResultFile(id) {
-      const rec = await idbGet('results', id);
+      const pub = PUBLIC_RESULTS.find((r) => r.id === id);
+      if (pub && pub.fileUrl) {
+        const a = document.createElement('a');
+        a.href = pub.fileUrl;
+        a.download = pub.fileName || 'resultados-ntd.pdf';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Descargando ' + (pub.fileName || 'archivo'));
+        return;
+      }
+      const rec = db ? await idbGet('results', id) : null;
       if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
       const url = URL.createObjectURL(rec.blob);
       const a = document.createElement('a');
