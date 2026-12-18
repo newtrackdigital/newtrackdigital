@@ -969,7 +969,12 @@
         <!-- TAB 5: RESULTADOS -->
         <div id="tab-results" class="admin-tab-content hidden space-y-5">
           <form id="adm-result-form" class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados (Local)</h4>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados (Nube Firebase)</h4>
+              <button type="button" onclick="syncLocalResultsToCloud()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                Subir locales a Firebase
+              </button>
+            </div>
             <div class="grid sm:grid-cols-3 gap-3">
               <input id="res-input-event" type="text" required placeholder="Nombre del Evento" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <input id="res-input-date" type="text" required placeholder="Fecha" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
@@ -979,7 +984,7 @@
               <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
               <button type="submit" class="px-5 py-2.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Publicar Resultado</button>
             </div>
-            <p class="text-[11px] text-slate-500">Nota: Para que todos los celulares y PCs vean los resultados en GitHub Pages, agrégalos en <code>PUBLIC_RESULTS</code> dentro de <code>index.html</code>.</p>
+            <p class="text-[11px] text-slate-500">Los resultados con tabla (PDF/CSV) se guardan en <strong>Firebase Firestore</strong> para que se vean en todos los celulares y PCs.</p>
           </form>
           <div id="adm-results-list" class="space-y-2.5"></div>
         </div>
@@ -1835,61 +1840,140 @@
     }
 
     // ==================== CORE RENDERING FUNCTIONS ====================
+    let cloudResultsCache = [];
+
+    async function loadResultsFromCloud() {
+      if (!fbDb) return [];
+      try {
+        const snap = await fbDb.collection('ntd_results').get();
+        cloudResultsCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data(), isCloud: true }));
+        return cloudResultsCache;
+      } catch (err) {
+        console.warn('Firestore results load:', err);
+        return [];
+      }
+    }
+
     async function getAllCombinedResults() {
       const localItems = db ? await idbGetAll('results') : [];
-      return [...PUBLIC_RESULTS, ...localItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (fbDb && cloudResultsCache.length === 0) {
+        await loadResultsFromCloud();
+      }
+      const map = new Map();
+      // 1. Públicos en código
+      PUBLIC_RESULTS.forEach((r) => map.set(r.id, r));
+      // 2. Nube Firebase
+      cloudResultsCache.forEach((r) => map.set(r.id, r));
+      // 3. Locales (solo si no están ya en Firebase)
+      localItems.forEach((r) => { if (!map.has(r.id)) map.set(r.id, r); });
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function extractRowsFromFile(file) {
+      try {
+        const lowerName = (file.name || '').toLowerCase();
+        const isPdf = (file.type || '').includes('pdf') || lowerName.endsWith('.pdf');
+        if (isPdf && window.pdfjsLib) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const allTokens = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            content.items.forEach((it) => {
+              const s = (it.str || '').trim();
+              if (s) allTokens.push(s);
+            });
+          }
+          return parsePdfRows(allTokens);
+        }
+      } catch (err) {
+        console.warn('Extract rows error:', err);
+      }
+      return [];
+    }
+
+    async function syncLocalResultsToCloud() {
+      if (!fbDb) { showToast('Firebase no está conectado.'); return; }
+      const localItems = db ? await idbGetAll('results') : [];
+      if (!localItems.length) { showToast('No hay resultados locales en este navegador.'); return; }
+      let count = 0;
+      for (const r of localItems) {
+        let rows = r.rows || [];
+        if ((!rows || !rows.length) && r.blob) {
+          rows = await extractRowsFromFile(r.blob);
+        }
+        const docData = {
+          id: r.id,
+          event: r.event || 'Evento',
+          date: r.date || '',
+          category: r.category || '',
+          fileName: r.fileName || '',
+          mimeType: r.mimeType || 'application/pdf',
+          size: r.size || 0,
+          createdAt: r.createdAt || Date.now(),
+          rows: rows || []
+        };
+        await fbDb.collection('ntd_results').doc(r.id).set(docData, { merge: true });
+        count++;
+      }
+      await loadResultsFromCloud();
+      await renderResults();
+      await renderAdminResults();
+      showToast(`${count} resultado(s) subidos a Firebase.`);
     }
 
     async function renderSite() {
       applyTranslations();
       renderNavMenus();
 
-      // Brand & Header
-      document.getElementById('nav-brand-short').textContent = siteConfig.brandShort || 'NTD';
-      document.getElementById('nav-brand-name').textContent = siteConfig.brandName || 'New Track Digital';
+      // Brand & Logo
+      const setLogo = async (elId) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (siteConfig.hasCustomLogo && db) {
+          const rec = await idbGet('media', 'custom_logo');
+          if (rec && rec.data) {
+            el.innerHTML = `<img src="${rec.data}" alt="${escapeHtml(siteConfig.brandName)}" class="w-full h-full object-contain" />`;
+            return;
+          }
+        }
+        el.innerHTML = DEFAULT_LOGO_SVG;
+      };
+      await setLogo('brand-logo-container');
+      await setLogo('bib-logo-slot');
+      await setLogo('adm-logo-preview');
 
-      let logoHtml = DEFAULT_LOGO_SVG;
-      if (siteConfig.hasCustomLogo && db) {
-        const rec = await idbGet('media', 'custom_logo');
-        if (rec && rec.data) logoHtml = `<img src="${rec.data}" alt="Logo" class="w-full h-full object-contain" />`;
-      }
-      const brandLogo = document.getElementById('brand-logo-container');
-      if (brandLogo) brandLogo.innerHTML = logoHtml;
-      const bibLogo = document.getElementById('bib-logo-slot');
-      if (bibLogo) bibLogo.innerHTML = logoHtml;
-      const admLogo = document.getElementById('adm-logo-preview');
-      if (admLogo) admLogo.innerHTML = logoHtml;
+      // General Text & Hero
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
+      setTxt('nav-brand-short', siteConfig.brandShort);
+      setTxt('nav-brand-name', siteConfig.brandName);
+      setTxt('hero-eyebrow', siteConfig.eyebrow);
+      setTxt('hero-title-1', siteConfig.title1);
+      setTxt('hero-title-2', siteConfig.title2);
+      setTxt('hero-subtitle', siteConfig.subtitle);
+      setTxt('hero-btn-1', siteConfig.heroBtn1);
+      setTxt('hero-btn-2', siteConfig.heroBtn2);
 
-      // Hero
-      document.getElementById('hero-eyebrow').textContent = siteConfig.eyebrow || '';
-      document.getElementById('hero-title-1').textContent = siteConfig.title1 || '';
-      document.getElementById('hero-title-2').textContent = siteConfig.title2 || '';
-      document.getElementById('hero-subtitle').textContent = siteConfig.subtitle || '';
-      document.getElementById('hero-btn-1').textContent = siteConfig.heroBtn1 || 'COTIZA TU EVENTO';
-      document.getElementById('hero-btn-2').textContent = siteConfig.heroBtn2 || 'VER RESULTADOS';
-
-      // App Links
-      const gPlay = siteConfig.googlePlayUrl || '#';
-      const aStore = siteConfig.appStoreUrl || '#';
-      ['home-app-google-link', 'page-app-google-link'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.href = gPlay;
-      });
-      ['home-app-apple-link', 'page-app-apple-link'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.href = aStore;
-      });
-
-      // Stats
+      // Stats Counters
       const statsGrid = document.getElementById('stats-grid');
       if (statsGrid) {
         statsGrid.innerHTML = (siteConfig.stats || []).slice(0, 3).map((s) => `
-          <div class="p-4">
-            <div class="font-display text-4xl sm:text-5xl font-extrabold ${s.color || 'text-white'}">${escapeHtml(s.value)}</div>
-            <div class="text-xs font-heading font-bold uppercase tracking-[0.18em] text-slate-300 mt-1">${escapeHtml(s.label)}</div>
-          </div>
-        `).join('');
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <div class="font-display text-4xl sm:text-5xl font-extrabold ${escapeHtml(s.color || 'text-white')}">${escapeHtml(s.value)}</div>
+            <div class="text-xs font-semibold uppercase tracking-widest text-slate-300 mt-1">${escapeHtml(s.label)}</div>
+          </div>`).join('');
       }
+
+      // App Store & Google Play Links
+      ['home-app-google-link', 'page-app-google-link'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = siteConfig.googlePlayUrl || '#';
+      });
+      ['home-app-apple-link', 'page-app-apple-link'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = siteConfig.appStoreUrl || '#';
+      });
 
       // Services
       const srvGrid = document.getElementById('services-grid');
@@ -1959,7 +2043,6 @@
 
       // Location & Footer
       const loc = siteConfig.location || {};
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
       setTxt('loc-address-home', loc.address);
       setTxt('loc-hours-home', loc.hours);
       setTxt('loc-address-page', loc.address);
@@ -2617,12 +2700,38 @@
     }
     async function deleteGalleryItem(id) { await idbDelete('gallery', id); await renderGallery(); await renderAdminGallery(); showToast('Foto eliminada.'); }
 
-    // Results (Admin Local)
+    // Results (Admin Local + Firebase Cloud)
     document.getElementById('adm-result-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const file = document.getElementById('res-input-file').files[0]; if (!file) return;
-      await idbPut('results', { id: 'res-' + Date.now(), event: document.getElementById('res-input-event').value.trim(), date: document.getElementById('res-input-date').value.trim(), category: document.getElementById('res-input-category').value.trim(), fileName: file.name, mimeType: file.type, size: file.size, blob: file, createdAt: Date.now() });
-      e.target.reset(); await renderResults(); await renderAdminResults(); showToast('Resultado publicado localmente.');
+      const id = 'res-' + Date.now();
+      const rows = await extractRowsFromFile(file);
+      const record = {
+        id,
+        event: document.getElementById('res-input-event').value.trim(),
+        date: document.getElementById('res-input-date').value.trim(),
+        category: document.getElementById('res-input-category').value.trim(),
+        fileName: file.name,
+        mimeType: file.type,
+        size: file.size,
+        blob: file,
+        rows,
+        createdAt: Date.now()
+      };
+      await idbPut('results', record);
+      if (fbDb) {
+        try {
+          const { blob, ...cloudRecord } = record;
+          await fbDb.collection('ntd_results').doc(id).set(cloudRecord, { merge: true });
+          await loadResultsFromCloud();
+        } catch (err) {
+          console.warn('Firestore result save:', err);
+        }
+      }
+      e.target.reset();
+      await renderResults();
+      await renderAdminResults();
+      showToast(fbDb ? 'Resultado publicado en la nube (Firebase).' : 'Resultado publicado localmente.');
     });
 
     function prefillResultEvent(eventName, eventDate) {
@@ -2705,7 +2814,20 @@
         </div>
       `).join('');
     }
-    async function deleteResultItem(id) { await idbDelete('results', id); await renderResults(); await renderAdminResults(); showToast('Resultado eliminado.'); }
+    async function deleteResultItem(id) {
+      await idbDelete('results', id);
+      if (fbDb) {
+        try {
+          await fbDb.collection('ntd_results').doc(id).delete();
+          cloudResultsCache = cloudResultsCache.filter((r) => r.id !== id);
+        } catch (err) {
+          console.warn('Firestore result delete:', err);
+        }
+      }
+      await renderResults();
+      await renderAdminResults();
+      showToast('Resultado eliminado.');
+    }
 
     // Custom Pages
     function renderAdminCustomPages() {
@@ -2801,6 +2923,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       try { await openDB(); } catch (err) { console.warn('IndexedDB:', err); }
       try { await loadConfigFromCloud(); } catch (err) { console.warn('Cloud load:', err); }
+      try { await loadResultsFromCloud(); } catch (err) { console.warn('Cloud results:', err); }
       await renderSite();
       const hash = location.hash.replace('#', '');
       if (hash) navigateTo(hash);
