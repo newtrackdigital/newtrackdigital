@@ -1965,53 +1965,105 @@
       const empty = document.getElementById('results-empty');
       const homePrev = document.getElementById('home-results-preview');
 
-      const buildCard = (r) => {
-        const ext = ((r.fileName || '').split('.').pop() || 'FILE').slice(0, 4);
-        const actionBtn = r.externalUrl
-          ? `<a href="${escapeHtml(r.externalUrl)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.viewResultsBtn}</a>`
-          : `
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openResultsViewer('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-electric-blue text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl cursor-pointer transition-all">Ver Tiempos</button>
-              ${r.rows
-                ? ''
-                : (r.fileUrl
-                  ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" download class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.downloadBtn}</a>`
-                  : `<button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.downloadBtn}</button>`)}
+      // Agrupar resultados por Carrera + Fecha
+      const groupItems = (arr) => {
+        const map = new Map();
+        arr.forEach((r) => {
+          const eventName = (r.event || 'Evento sin nombre').trim();
+          const eventDate = (r.date || 'Fecha por confirmar').trim();
+          const key = `${eventName.toLowerCase()}__${eventDate.toLowerCase()}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              event: eventName,
+              date: eventDate,
+              coverData: r.coverData || '',
+              items: []
+            });
+          }
+          const grp = map.get(key);
+          if (!grp.coverData && r.coverData) grp.coverData = r.coverData;
+          grp.items.push(r);
+        });
+        return Array.from(map.values());
+      };
+
+      const buildGroupCard = (grp) => {
+        const coverHtml = grp.coverData
+          ? `<img src="${escapeHtml(grp.coverData)}" alt="${escapeHtml(grp.event)}" class="w-full sm:w-44 h-36 sm:h-auto object-cover rounded-xl flex-shrink-0 border border-slate-200" />`
+          : `<div class="w-full sm:w-36 h-24 sm:h-auto rounded-xl bg-navy-900 text-white flex flex-col items-center justify-center flex-shrink-0 p-4 text-center">
+              <span class="font-display font-extrabold text-2xl tracking-wider leading-none">NTD</span>
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red mt-1">Resultados</span>
             </div>`;
 
+        const categoriesHtml = grp.items.map((r) => {
+          const label = (r.category || r.fileName || 'Ver Tiempos').replace(/\s*·\s*Clasificación Oficial/i, '').trim();
+          const hasExternal = Boolean(r.externalUrl);
+          if (hasExternal) {
+            return `
+              <a href="${escapeHtml(r.externalUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow transition-all">
+                <span>${escapeHtml(label)}</span>
+                <span class="text-[11px] opacity-90">↗</span>
+              </a>`;
+          }
+          const dlBtn = (!r.rows && (r.fileUrl || !r.isPublic))
+            ? (r.fileUrl
+              ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" download class="px-2.5 py-2.5 bg-navy-800 hover:bg-racing-red text-white text-xs font-bold rounded-r-xl border-l border-white/15 transition-colors" title="${t.downloadBtn}">↓</a>`
+              : `<button type="button" onclick="downloadResultFile('${r.id}')" class="px-2.5 py-2.5 bg-navy-800 hover:bg-racing-red text-white text-xs font-bold rounded-r-xl border-l border-white/15 cursor-pointer transition-colors" title="${t.downloadBtn}">↓</button>`)
+            : '';
+
+          return `
+            <div class="inline-flex items-stretch rounded-xl overflow-hidden shadow-sm">
+              <button type="button" onclick="openResultsViewer('${r.id}')" class="inline-flex items-center gap-2 bg-navy-900 hover:bg-electric-blue text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 cursor-pointer transition-all">
+                <span>${escapeHtml(label)}</span>
+                <span class="text-[10px] font-mono bg-white/15 px-1.5 py-0.5 rounded">${r.rows ? `${r.rows.length}` : 'PDF'}</span>
+              </button>
+              ${dlBtn}
+            </div>`;
+        }).join('');
+
         return `
-          <div class="rounded-2xl bg-slatebg border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white hover:shadow-card transition-all">
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center flex-shrink-0 font-display font-bold text-xs uppercase">
-                ${r.externalUrl ? 'WEB' : escapeHtml(ext)}
-              </div>
+          <div class="rounded-2xl bg-slatebg border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-5 hover:bg-white hover:shadow-card transition-all">
+            ${coverHtml}
+            <div class="flex-1 flex flex-col justify-between gap-4">
               <div>
-                <h3 class="font-heading text-base font-extrabold text-navy-900">${escapeHtml(r.event)}</h3>
-                <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.date)} · ${escapeHtml(r.category)}</p>
-                <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName)}${r.size ? ` (${formatBytes(r.size)})` : ''}</p>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-racing-red/10 text-racing-red border border-racing-red/20">
+                    ${escapeHtml(grp.date)}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700">
+                    ${grp.items.length} ${grp.items.length === 1 ? 'categoría' : 'categorías'}
+                  </span>
+                </div>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-navy-900 leading-tight">${escapeHtml(grp.event)}</h3>
+                <p class="text-xs text-slate-500 mt-1">Selecciona una categoría para buscar tu nombre, dorsal y tiempo oficial:</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                ${categoriesHtml}
               </div>
             </div>
-            ${actionBtn}
           </div>`;
       };
 
-      if (!items.length) {
+      const groupedItems = groupItems(items);
+      const groupedAll = groupItems(allItems);
+
+      if (!groupedItems.length) {
         list.innerHTML = '';
         empty.classList.remove('hidden');
       } else {
         empty.classList.add('hidden');
-        list.innerHTML = items.map(buildCard).join('');
+        list.innerHTML = groupedItems.map(buildGroupCard).join('');
       }
 
       if (homePrev) {
-        if (!allItems.length) {
+        if (!groupedAll.length) {
           homePrev.innerHTML = `
             <div class="rounded-2xl bg-navy-900 text-white p-8 text-center border border-white/10">
               <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-[10px] tracking-[0.2em] uppercase mb-2">${t.comingSoon}</span>
               <p class="font-display text-2xl font-extrabold uppercase">${t.resultsEmptyTitle}</p>
             </div>`;
         } else {
-          homePrev.innerHTML = allItems.slice(0, 3).map(buildCard).join('');
+          homePrev.innerHTML = groupedAll.slice(0, 3).map(buildGroupCard).join('');
         }
       }
     }
