@@ -2137,15 +2137,33 @@
 
         if (isPdf && arrayBuffer && window.pdfjsLib) {
           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          const lines = [];
+          const allTokens = [];
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
-            const text = content.items.map((it) => it.str).join(' ');
-            text.split(/\s{2,}|\n/).map((l) => l.trim()).filter(Boolean).forEach((l) => lines.push(l));
+            content.items.forEach((it) => {
+              const s = (it.str || '').trim();
+              if (s) allTokens.push(s);
+            });
           }
-          currentViewerLines = lines;
-          renderViewerLines('');
+
+          // Intentar extraer filas estructuradas: Pos. | Dorsal | Nombre | Tiempo (HH:MM:SS)
+          const parsedRows = parsePdfRows(allTokens);
+          if (parsedRows.length > 0) {
+            currentViewerItem = { ...item, rows: parsedRows };
+            renderViewerTable('');
+          } else {
+            // Respaldo: mostrar líneas limpias filtrando texto basura de Sportmaniacs
+            const cleanLines = allTokens.filter((l) => {
+              const low = l.toLowerCase();
+              return !low.includes('no estás logeado') &&
+                     !low.includes('registrarte o hacer login') &&
+                     !low.includes('haz click aquí') &&
+                     !low.includes('sportmaniacs.com');
+            });
+            currentViewerLines = cleanLines;
+            renderViewerLines('');
+          }
         } else if (textContent) {
           currentViewerLines = textContent.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           renderViewerLines('');
@@ -2162,6 +2180,29 @@
       const modal = document.getElementById('results-viewer-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function parsePdfRows(tokens) {
+      const rows = [];
+      const fullText = tokens.join(' ').replace(/\s+/g, ' ');
+      // Patrón típico de clasificaciones: Posición  Dorsal  Nombre Completo  HH:MM:SS (o MM:SS)
+      const re = /(\d{1,4})\s+(\d{1,6})\s+([A-Za-zÁÉÍÓÚÜÑáéíóúüñ'’\.\-\s]{2,60}?)\s+(\d{1,2}:\d{2}:\d{2}|\d{1,2}:\d{2})/g;
+      let m;
+      while ((m = re.exec(fullText)) !== null) {
+        const nombre = m[3].trim().replace(/\s+/g, ' ');
+        const low = nombre.toLowerCase();
+        // Evitar falsos positivos de encabezados
+        if (low.includes('pos.') || low.includes('dorsal') || low.includes('oficial') || low.includes('sportmaniacs')) {
+          continue;
+        }
+        rows.push({
+          pos: m[1],
+          dorsal: m[2],
+          nombre,
+          tiempo: m[4]
+        });
+      }
+      return rows;
     }
 
     function renderViewerTable(query) {
