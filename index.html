@@ -2557,16 +2557,17 @@
     }
 
     async function renderAdminResults() {
-      const items = (await idbGetAll('results')).sort((a, b) => b.createdAt - a.createdAt);
+      const localItems = db ? await idbGetAll('results') : [];
+      const allItems = [...PUBLIC_RESULTS, ...localItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const container = document.getElementById('adm-results-list');
-      if (!items.length) {
-        container.innerHTML = '<p class="text-xs text-slate-500">No hay archivos locales cargados. Los públicos están en <code>PUBLIC_RESULTS</code>.</p>';
+      if (!allItems.length) {
+        container.innerHTML = '<p class="text-xs text-slate-500">No hay resultados cargados.</p>';
         return;
       }
 
-      // Agrupar por carrera y fecha dentro del panel admin
+      // Agrupar por carrera y fecha dentro del panel admin (incluyendo públicos y locales)
       const map = new Map();
-      items.forEach((r) => {
+      allItems.forEach((r) => {
         const key = `${(r.event || 'Evento').trim()}||${(r.date || '').trim()}`;
         if (!map.has(key)) map.set(key, { event: r.event || 'Evento', date: r.date || '', items: [] });
         map.get(key).items.push(r);
@@ -2587,15 +2588,23 @@
             ${g.items.map((r) => `
               <div class="p-2.5 rounded-lg bg-slatebg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold text-navy-900">${escapeHtml(r.category)}</p>
-                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.fileName)} · ${formatBytes(r.size || 0)}</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-xs font-bold text-navy-900">${escapeHtml(r.category)}</p>
+                    ${r.isPublic ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold uppercase">Público</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.fileName || '')}${r.size ? ' · ' + formatBytes(r.size) : ''}</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <label class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-[11px] font-bold cursor-pointer">
-                    Reemplazar PDF
-                    <input type="file" accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="hidden" onchange="replaceResultFile(event, '${escapeHtml(r.id)}')" />
-                  </label>
-                  <button type="button" onclick="deleteResultItem('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-[11px] font-bold cursor-pointer">Eliminar</button>
+                  ${r.isPublic
+                    ? `<button type="button" onclick="openResultsViewer('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-[11px] font-bold cursor-pointer">Ver</button>`
+                    : `
+                      <label class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-[11px] font-bold cursor-pointer">
+                        Reemplazar PDF
+                        <input type="file" accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="hidden" onchange="replaceResultFile(event, '${escapeHtml(r.id)}')" />
+                      </label>
+                      <button type="button" onclick="deleteResultItem('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-[11px] font-bold cursor-pointer">Eliminar</button>
+                    `
+                  }
                 </div>
               </div>
             `).join('')}
