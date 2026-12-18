@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>New Track Digital | Cronometraje Deportivo y Dorsales</title>
-  <meta name="description" content="Tecnología RFID, dorsales de competencia, galería y resultados descargables para eventos deportivos en Centroamérica y el mundo." />
+  <meta name="description" content="Tecnología RFID, dorsales de competencia, galería, ubicación y resultados descargables para eventos deportivos en Centroamérica y el mundo." />
 
   <!-- Google Fonts: Barlow Condensed, Montserrat & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,7 +60,7 @@
     }
 
     .glass-nav {
-      background: rgba(5, 11, 32, 0.88);
+      background: rgba(5, 11, 32, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -113,14 +113,23 @@
       animation: radarPulse 3s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
     }
 
-    .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .reveal.active {
-      opacity: 1;
-      transform: translateY(0);
+
+    .page-view {
+      display: none;
+    }
+    .page-view.active-page {
+      display: block;
+      animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link-active {
+      color: #ffffff !important;
+      background: rgba(225, 6, 0, 0.2);
+      border-bottom: 2px solid #E10600;
     }
 
     .bib-paper {
@@ -140,7 +149,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #E10600; }
   </style>
 </head>
-<body class="antialiased selection:bg-racing-red selection:text-white">
+<body class="antialiased selection:bg-racing-red selection:text-white flex flex-col min-h-screen">
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed top-20 right-4 z-[9999] hidden max-w-sm rounded-xl bg-navy-900 border border-white/15 text-white px-5 py-3.5 shadow-2xl transition-all duration-300 flex items-center gap-3">
@@ -152,31 +161,21 @@
   <header class="glass-nav fixed top-0 left-0 right-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between py-3">
-        <!-- Brand Logo (SVG by default, replaceable via Admin Panel) -->
-        <a href="#inicio" class="flex items-center gap-2.5 group" aria-label="New Track Digital Inicio">
-          <div id="brand-logo-container" class="relative flex items-center justify-center w-11 h-10 bg-white/95 rounded-lg p-1 shadow-md group-hover:scale-105 transition-transform overflow-hidden">
-            <!-- Rendered by JS (Custom uploaded image or default NTD SVG) -->
-          </div>
+        <!-- Brand Logo -->
+        <a href="#inicio" onclick="event.preventDefault(); navigateTo('inicio')" class="flex items-center gap-2.5 group" aria-label="New Track Digital Inicio">
+          <div id="brand-logo-container" class="relative flex items-center justify-center w-11 h-10 bg-white/95 rounded-lg p-1 shadow-md group-hover:scale-105 transition-transform overflow-hidden"></div>
           <div class="leading-none">
             <span id="nav-brand-short" class="block font-display text-2xl font-extrabold tracking-wider text-white">NTD</span>
             <span id="nav-brand-name" class="block text-[9px] font-semibold tracking-[0.22em] text-slate-300 uppercase">New Track Digital</span>
           </div>
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-200">
-          <a href="#inicio" class="hover:text-white transition-colors">Inicio</a>
-          <a href="#servicios" class="hover:text-white transition-colors">Servicios</a>
-          <a href="#dorsales" class="hover:text-white transition-colors">Dorsales</a>
-          <a href="#eventos" class="hover:text-white transition-colors">Eventos</a>
-          <a href="#galeria" class="hover:text-white transition-colors">Galería</a>
-          <a href="#resultados" class="hover:text-white transition-colors">Resultados</a>
-          <a href="#contacto" class="hover:text-white transition-colors">Contacto</a>
-        </nav>
+        <!-- Desktop Navigation (Rendered dynamically with custom pages) -->
+        <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-semibold text-slate-300"></nav>
 
         <!-- CTA + Mobile Toggle -->
         <div class="flex items-center gap-3">
-          <button onclick="openQuoteModal()" class="hidden sm:inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-lg shadow-red-glow hover:-translate-y-0.5 transition-all cursor-pointer">
+          <button onclick="openQuoteModal()" class="hidden sm:inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-lg shadow-red-glow hover:-translate-y-0.5 transition-all cursor-pointer">
             <span id="nav-cta-text">Cotiza tu evento</span>
           </button>
           <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-white hover:bg-white/10 transition-colors" aria-label="Abrir menú">
@@ -187,328 +186,386 @@
         </div>
       </div>
 
-      <!-- Mobile Menu -->
-      <div id="mobile-menu" class="hidden lg:hidden pb-4 border-t border-white/10 mt-2 pt-3 space-y-1.5">
-        <a href="#inicio" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Inicio</a>
-        <a href="#servicios" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Servicios</a>
-        <a href="#dorsales" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Dorsales</a>
-        <a href="#eventos" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Eventos</a>
-        <a href="#galeria" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Galería</a>
-        <a href="#resultados" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Resultados</a>
-        <a href="#contacto" class="mobile-link block px-3 py-2 rounded-lg text-slate-200 hover:bg-white/10 text-sm font-medium">Contacto</a>
-        <button onclick="openQuoteModal(); toggleMobileMenu(false);" class="w-full mt-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-3 rounded-lg shadow-red-glow">
-          Cotiza tu evento
-        </button>
-      </div>
+      <!-- Mobile Menu (Rendered dynamically) -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 border-t border-white/10 mt-2 pt-3 space-y-1.5"></div>
     </div>
   </header>
 
-  <!-- ==================== HERO SECTION ==================== -->
-  <section id="inicio" class="hero-track-bg pt-28 pb-16 sm:pt-36 sm:pb-24 text-white">
-    <div class="track-lines"></div>
-    <div class="speed-streak w-72 top-1/4 left-0" style="animation-delay: 0s;"></div>
-    <div class="speed-streak w-96 top-2/3 left-0" style="animation-delay: 2.1s;"></div>
+  <!-- ==================== MAIN SPA CONTAINER ==================== -->
+  <main class="flex-1 pt-[64px]">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm">
-            <span class="w-2 h-2 rounded-full bg-racing-red animate-pulse"></span>
-            <span id="hero-eyebrow" class="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-slate-200">
-              CRONOMETRAJE DEPORTIVO
-            </span>
-          </div>
+    <!-- ========== PAGE 1: INICIO ========== -->
+    <section id="page-inicio" class="page-view active-page">
+      <div class="hero-track-bg py-16 sm:py-24 text-white">
+        <div class="track-lines"></div>
+        <div class="speed-streak w-72 top-1/4 left-0" style="animation-delay: 0s;"></div>
+        <div class="speed-streak w-96 top-2/3 left-0" style="animation-delay: 2.1s;"></div>
 
-          <h1 class="font-display font-extrabold uppercase leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
-            <span id="hero-title-1" class="block text-white">NO SEGUIMOS EL RITMO.</span>
-            <span id="hero-title-2" class="block text-racing-red mt-1 drop-shadow-[0_0_24px_rgba(225,6,0,0.45)]">MARCAMOS EL RITMO.</span>
-          </h1>
-
-          <p id="hero-subtitle" class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Tecnología RFID, dorsales de competencia y precisión milimétrica al servicio del deporte en Centroamérica y el mundo.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <button onclick="openQuoteModal()" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase px-7 py-3.5 rounded-xl shadow-red-glow hover:-translate-y-0.5 transition-all cursor-pointer">
-              <span id="hero-btn-1">COTIZA TU EVENTO</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </button>
-            <a href="#resultados" class="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/15 border border-white/25 text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase px-7 py-3.5 rounded-xl backdrop-blur-sm transition-all">
-              <span id="hero-btn-2">VER RESULTADOS</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Animated RFID Timing Card -->
-        <div class="hidden lg:flex lg:col-span-5 justify-center items-center relative">
-          <div class="relative w-80 h-80 flex items-center justify-center">
-            <div class="absolute inset-0 rounded-full border border-electric-blue/35 radar-ring"></div>
-            <div class="absolute inset-6 rounded-full border border-racing-red/40 radar-ring" style="animation-delay: 1s;"></div>
-            <div class="absolute inset-12 rounded-full border border-white/15 radar-ring" style="animation-delay: 2s;"></div>
-
-            <div class="relative z-10 w-64 rounded-2xl bg-navy-800/90 border border-white/15 backdrop-blur-md p-6 shadow-2xl">
-              <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] font-heading font-bold tracking-[0.2em] uppercase text-emerald-400 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  RFID ACTIVO
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-racing-red animate-pulse"></span>
+                <span id="hero-eyebrow" class="text-[11px] sm:text-xs font-heading font-bold tracking-[0.2em] uppercase text-slate-200">
+                  CRONOMETRAJE DEPORTIVO
                 </span>
-                <span class="text-xs font-mono text-slate-400">UHF 915MHz</span>
               </div>
-              <div class="font-display text-5xl font-extrabold tracking-tight text-white tabular-nums" id="hero-live-clock">
-                00:42:18<span class="text-2xl text-racing-red">.42</span>
+
+              <h1 class="font-display font-extrabold uppercase leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
+                <span id="hero-title-1" class="block text-white">NO SEGUIMOS EL RITMO.</span>
+                <span id="hero-title-2" class="block text-racing-red mt-1 drop-shadow-[0_0_24px_rgba(225,6,0,0.45)]">MARCAMOS EL RITMO.</span>
+              </h1>
+
+              <p id="hero-subtitle" class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+                Tecnología RFID, dorsales de competencia y precisión milimétrica al servicio del deporte en Centroamérica y el mundo.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button onclick="openQuoteModal()" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase px-7 py-3.5 rounded-xl shadow-red-glow hover:-translate-y-0.5 transition-all cursor-pointer">
+                  <span id="hero-btn-1">COTIZA TU EVENTO</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <button onclick="navigateTo('resultados')" class="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/15 border border-white/25 text-white font-heading font-bold text-xs sm:text-sm tracking-wider uppercase px-7 py-3.5 rounded-xl backdrop-blur-sm transition-all cursor-pointer">
+                  <span id="hero-btn-2">VER RESULTADOS</span>
+                </button>
               </div>
-              <p class="text-xs text-slate-400 mt-1">Último cruce detectado — Meta Principal</p>
-              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                <span class="font-bold text-white">DORSAL #1042</span>
-                <span class="px-2 py-0.5 rounded bg-electric-blue/25 text-blue-300 font-semibold">99.98% OK</span>
+            </div>
+
+            <!-- Animated RFID Timing Card -->
+            <div class="hidden lg:flex lg:col-span-5 justify-center items-center relative">
+              <div class="relative w-80 h-80 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border border-electric-blue/35 radar-ring"></div>
+                <div class="absolute inset-6 rounded-full border border-racing-red/40 radar-ring" style="animation-delay: 1s;"></div>
+                <div class="absolute inset-12 rounded-full border border-white/15 radar-ring" style="animation-delay: 2s;"></div>
+
+                <div class="relative z-10 w-64 rounded-2xl bg-navy-800/90 border border-white/15 backdrop-blur-md p-6 shadow-2xl">
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="text-[10px] font-heading font-bold tracking-[0.2em] uppercase text-emerald-400 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                      RFID ACTIVO
+                    </span>
+                    <span class="text-xs font-mono text-slate-400">UHF 915MHz</span>
+                  </div>
+                  <div class="font-display text-5xl font-extrabold tracking-tight text-white tabular-nums" id="hero-live-clock">
+                    00:42:18<span class="text-2xl text-racing-red">.42</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Último cruce detectado — Meta Principal</p>
+                  <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span class="font-bold text-white">DORSAL #1042</span>
+                    <span class="px-2 py-0.5 rounded bg-electric-blue/25 text-blue-300 font-semibold">99.98% OK</span>
+                  </div>
+                </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 3 CENTERED LIVE COUNTERS -->
+          <div class="mt-14 pt-8 border-t border-white/10">
+            <div id="stats-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto text-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Highlights -->
+      <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid md:grid-cols-3 gap-6">
+            <div onclick="navigateTo('servicios')" class="group cursor-pointer rounded-2xl bg-slatebg border border-slate-200 p-7 hover:bg-navy-900 hover:text-white transition-all duration-300 shadow-card">
+              <div class="w-12 h-12 rounded-xl bg-racing-red text-white flex items-center justify-center mb-4 font-display font-extrabold text-xl">01</div>
+              <h3 class="font-heading font-extrabold text-lg mb-1">Cronometraje RFID</h3>
+              <p class="text-sm text-slate-600 group-hover:text-slate-300">Precisión milimétrica en ruta, trail, ciclismo y triatlón.</p>
+              <span class="inline-block mt-4 text-xs font-bold uppercase tracking-wider text-electric-blue group-hover:text-racing-red">Explorar →</span>
+            </div>
+            <div onclick="navigateTo('dorsales')" class="group cursor-pointer rounded-2xl bg-slatebg border border-slate-200 p-7 hover:bg-navy-900 hover:text-white transition-all duration-300 shadow-card">
+              <div class="w-12 h-12 rounded-xl bg-electric-blue text-white flex items-center justify-center mb-4 font-display font-extrabold text-xl">02</div>
+              <h3 class="font-heading font-extrabold text-lg mb-1">Diseña tu Dorsal</h3>
+              <p class="text-sm text-slate-600 group-hover:text-slate-300">Personaliza en vivo el dorsal oficial de tu competencia.</p>
+              <span class="inline-block mt-4 text-xs font-bold uppercase tracking-wider text-electric-blue group-hover:text-racing-red">Abrir diseñador →</span>
+            </div>
+            <div onclick="navigateTo('resultados')" class="group cursor-pointer rounded-2xl bg-slatebg border border-slate-200 p-7 hover:bg-navy-900 hover:text-white transition-all duration-300 shadow-card">
+              <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-racing-red text-white flex items-center justify-center mb-4 font-display font-extrabold text-xl">03</div>
+              <h3 class="font-heading font-extrabold text-lg mb-1">Centro de Resultados</h3>
+              <p class="text-sm text-slate-600 group-hover:text-slate-300">Consulta y descarga los archivos oficiales de tiempos.</p>
+              <span class="inline-block mt-4 text-xs font-bold uppercase tracking-wider text-electric-blue group-hover:text-racing-red">Ver resultados →</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Live Stats Strip -->
-      <div id="stats-grid" class="mt-14 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== NUESTROS SERVICIOS ==================== -->
-  <section id="servicios" class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-14 reveal">
-        <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Soluciones Integrales</span>
-        <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase text-navy-900 mt-2">Nuestros Servicios</h2>
-        <p class="text-slate-600 mt-3 text-sm sm:text-base">
-          Tecnología de clase mundial para carreras de ruta, trail running, ciclismo, triatlón y eventos masivos.
-        </p>
-      </div>
-      <div id="services-grid" class="grid md:grid-cols-3 gap-8">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== DISEÑADOR DE DORSALES ==================== -->
-  <section id="dorsales" class="py-20 bg-slatebg border-y border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-5 space-y-6 reveal">
-          <div>
-            <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-electric-blue">Personalizador en Vivo</span>
-            <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase text-navy-900 mt-1">Diseña tu Dorsal</h2>
-            <p class="text-slate-600 mt-2 text-sm sm:text-base">
-              Prueba en tiempo real cómo se verá el dorsal oficial de tu carrera en material Tyvek® impermeable con chip RFID integrado.
-            </p>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Modalidad / Tema</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="setBibTheme('marathon')" id="btn-theme-marathon" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-navy-900 text-white shadow cursor-pointer transition-all">Maratón</button>
-              <button type="button" onclick="setBibTheme('trail')" id="btn-theme-trail" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-navy-900 border border-slate-300 hover:border-navy-900 cursor-pointer transition-all">Trail / Ultra</button>
-              <button type="button" onclick="setBibTheme('cycling')" id="btn-theme-cycling" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-navy-900 border border-slate-300 hover:border-navy-900 cursor-pointer transition-all">Ciclismo</button>
-            </div>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
+      <!-- Mini Preview Upcoming Events -->
+      <div class="py-16 bg-slatebg border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
             <div>
-              <label for="bib-event-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre del Evento</label>
-              <input id="bib-event-input" type="text" maxlength="24" value="ULTRA ES 2027" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-navy-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+              <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Calendario Oficial</span>
+              <h2 class="font-display text-4xl font-extrabold uppercase text-navy-900 mt-1">Próximos Eventos</h2>
             </div>
+            <button onclick="navigateTo('eventos')" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red cursor-pointer">Ver calendario completo →</button>
+          </div>
+          <div id="home-events-preview" class="grid sm:grid-cols-2 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PAGE 2: SERVICIOS ========== -->
+    <section id="page-servicios" class="page-view bg-white py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Soluciones Integrales</span>
+          <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-2">Nuestros Servicios</h1>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base">
+            Tecnología de clase mundial para carreras de ruta, trail running, ciclismo, triatlón y eventos masivos.
+          </p>
+        </div>
+        <div id="services-grid" class="grid md:grid-cols-3 gap-8"></div>
+      </div>
+    </section>
+
+    <!-- ========== PAGE 3: DORSALES ========== -->
+    <section id="page-dorsales" class="page-view bg-slatebg py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5 space-y-6">
             <div>
-              <label for="bib-number-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Número de Muestra</label>
-              <input id="bib-number-input" type="text" maxlength="5" value="1042" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-navy-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+              <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-electric-blue">Personalizador en Vivo</span>
+              <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">Diseña tu Dorsal</h1>
+              <p class="text-slate-600 mt-2 text-sm sm:text-base">
+                Prueba en tiempo real cómo se verá el dorsal oficial de tu carrera en material Tyvek® impermeable con chip RFID integrado.
+              </p>
             </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Modalidad / Tema</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setBibTheme('marathon')" id="btn-theme-marathon" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-navy-900 text-white shadow cursor-pointer transition-all">Maratón</button>
+                <button type="button" onclick="setBibTheme('trail')" id="btn-theme-trail" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-navy-900 border border-slate-300 hover:border-navy-900 cursor-pointer transition-all">Trail / Ultra</button>
+                <button type="button" onclick="setBibTheme('cycling')" id="btn-theme-cycling" class="bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-navy-900 border border-slate-300 hover:border-navy-900 cursor-pointer transition-all">Ciclismo</button>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="bib-event-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre del Evento</label>
+                <input id="bib-event-input" type="text" maxlength="24" value="ULTRA ES 2027" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-navy-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+              </div>
+              <div>
+                <label for="bib-number-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Número de Muestra</label>
+                <input id="bib-number-input" type="text" maxlength="5" value="1042" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-navy-900 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+              </div>
+            </div>
+
+            <button onclick="openQuoteModal('Cotización de Dorsales')" class="inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-6 py-3 rounded-xl shadow-red-glow transition-all cursor-pointer">
+              Solicitar cotización de dorsales
+            </button>
           </div>
 
-          <button onclick="openQuoteModal('Cotización de Dorsales')" class="inline-flex items-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-6 py-3 rounded-xl shadow-red-glow transition-all cursor-pointer">
-            Solicitar cotización de dorsales
+          <div class="lg:col-span-7 flex justify-center">
+            <div class="w-full max-w-lg rounded-2xl bg-white p-3 sm:p-4 shadow-2xl border border-slate-200 relative">
+              <span class="absolute top-6 left-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
+              <span class="absolute top-6 right-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
+              <span class="absolute bottom-6 left-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
+              <span class="absolute bottom-6 right-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
+
+              <div id="bib-preview" class="bib-paper rounded-xl overflow-hidden border border-slate-200 transition-all duration-300">
+                <div id="bib-header" class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-300">
+                  <div>
+                    <span id="bib-category-badge" class="inline-block text-[10px] font-bold tracking-[0.2em] uppercase px-2 py-0.5 rounded bg-racing-red text-white mb-1">21K / 42K</span>
+                    <h4 id="bib-event-display" class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide leading-none">ULTRA ES 2027</h4>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div id="bib-logo-slot" class="w-8 h-8 rounded bg-white/95 p-0.5 flex items-center justify-center overflow-hidden"></div>
+                    <div class="text-right leading-none">
+                      <span class="font-display text-xl font-extrabold tracking-wider text-white">NTD</span>
+                      <span class="block text-[8px] tracking-[0.18em] uppercase text-slate-300">RFID CHIP</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="py-10 sm:py-14 px-6 text-center bg-white relative">
+                  <div id="bib-number-display" class="font-display font-extrabold text-7xl sm:text-9xl tracking-tight text-navy-900 leading-none select-none">1042</div>
+                </div>
+
+                <div class="bg-slate-100 border-t border-slate-200 px-6 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white p-1 rounded border border-slate-300">
+                      <svg viewBox="0 0 24 24" class="w-full h-full fill-navy-900" aria-hidden="true">
+                        <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm12-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm2 2h4v2h-4v-2zM14 14h2v2h-2v-2z"/>
+                      </svg>
+                    </div>
+                    <div class="text-left leading-tight">
+                      <span class="block text-[10px] font-bold text-navy-900 uppercase">Resultados en vivo</span>
+                      <span class="block text-[9px] text-slate-500">Escanea tu QR NTD</span>
+                    </div>
+                  </div>
+                  <span id="bib-accent-tag" class="text-[10px] font-heading font-extrabold uppercase tracking-widest text-racing-red">NEW TRACK DIGITAL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== PAGE 4: EVENTOS ========== -->
+    <section id="page-eventos" class="page-view bg-white py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Calendario Oficial</span>
+            <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">Próximos Eventos</h1>
+          </div>
+          <button onclick="openQuoteModal()" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red transition-colors cursor-pointer">
+            ¿Quieres tu carrera aquí? Contáctanos →
           </button>
         </div>
+        <div id="events-grid" class="grid sm:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
 
-        <div class="lg:col-span-7 flex justify-center reveal">
-          <div class="w-full max-w-lg rounded-2xl bg-white p-3 sm:p-4 shadow-2xl border border-slate-200 relative">
-            <span class="absolute top-6 left-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
-            <span class="absolute top-6 right-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
-            <span class="absolute bottom-6 left-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
-            <span class="absolute bottom-6 right-6 w-3 h-3 rounded-full bg-slate-200 border border-slate-300 shadow-inner"></span>
+    <!-- ========== PAGE 5: GALERÍA ========== -->
+    <section id="page-galeria" class="page-view bg-slatebg py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-electric-blue">Cobertura Visual</span>
+            <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">Galería de Eventos</h1>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">Haz clic en una foto para ampliarla</span>
+        </div>
 
-            <div id="bib-preview" class="bib-paper rounded-xl overflow-hidden border border-slate-200 transition-all duration-300">
-              <div id="bib-header" class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-300">
-                <div>
-                  <span id="bib-category-badge" class="inline-block text-[10px] font-bold tracking-[0.2em] uppercase px-2 py-0.5 rounded bg-racing-red text-white mb-1">21K / 42K</span>
-                  <h4 id="bib-event-display" class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide leading-none">ULTRA ES 2027</h4>
-                </div>
-                <div class="flex items-center gap-2">
-                  <div id="bib-logo-slot" class="w-8 h-8 rounded bg-white/95 p-0.5 flex items-center justify-center overflow-hidden"></div>
-                  <div class="text-right leading-none">
-                    <span class="font-display text-xl font-extrabold tracking-wider text-white">NTD</span>
-                    <span class="block text-[8px] tracking-[0.18em] uppercase text-slate-300">RFID CHIP</span>
-                  </div>
-                </div>
-              </div>
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-              <div class="py-10 sm:py-14 px-6 text-center bg-white relative">
-                <div id="bib-number-display" class="font-display font-extrabold text-7xl sm:text-9xl tracking-tight text-navy-900 leading-none select-none">1042</div>
-              </div>
-
-              <div class="bg-slate-100 border-t border-slate-200 px-6 py-3 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 bg-white p-1 rounded border border-slate-300">
-                    <svg viewBox="0 0 24 24" class="w-full h-full fill-navy-900" aria-hidden="true">
-                      <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm12-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h2v4h-2v-4zm2 2h4v2h-4v-2zM14 14h2v2h-2v-2z"/>
-                    </svg>
-                  </div>
-                  <div class="text-left leading-tight">
-                    <span class="block text-[10px] font-bold text-navy-900 uppercase">Resultados en vivo</span>
-                    <span class="block text-[9px] text-slate-500">Escanea tu QR NTD</span>
-                  </div>
-                </div>
-                <span id="bib-accent-tag" class="text-[10px] font-heading font-extrabold uppercase tracking-widest text-racing-red">NEW TRACK DIGITAL</span>
-              </div>
+        <!-- PRÓXIMAMENTE Card (shown when empty) -->
+        <div id="gallery-empty" class="hidden max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
+          <div class="track-lines"></div>
+          <div class="relative z-10 space-y-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-racing-red/20 border border-racing-red/40 text-racing-red mx-auto">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </div>
+            <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase">Próximamente</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight">Álbum en Preparación</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">Estamos preparando el álbum de nuestras próximas competencias. ¡Vuelve pronto para revivir cada kilómetro!</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== PRÓXIMOS EVENTOS ==================== -->
-  <section id="eventos" class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4 reveal">
-        <div>
-          <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Calendario Oficial</span>
-          <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase text-navy-900 mt-1">Próximos Eventos</h2>
+    <!-- ========== PAGE 6: CENTRO DE RESULTADOS ========== -->
+    <section id="page-resultados" class="page-view bg-white py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Descarga Directa</span>
+            <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">Centro de Resultados</h1>
+            <p class="text-sm text-slate-600 mt-1">Busca tu carrera y descarga directamente el archivo oficial de tiempos.</p>
+          </div>
+          <div class="w-full md:w-72">
+            <input id="results-search" type="search" placeholder="Buscar carrera o categoría..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slatebg text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+          </div>
         </div>
-        <button onclick="openQuoteModal()" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red transition-colors cursor-pointer">
-          ¿Quieres tu carrera aquí? Contáctanos →
-        </button>
-      </div>
-      <div id="events-grid" class="grid sm:grid-cols-2 lg:grid-cols-2 gap-6">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </section>
 
-  <!-- ==================== GALERÍA DE FOTOS ==================== -->
-  <section id="galeria" class="py-20 bg-slatebg border-t border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 reveal">
-        <div>
-          <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-electric-blue">Cobertura Visual</span>
-          <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase text-navy-900 mt-1">Galería de Eventos</h2>
-        </div>
-        <span class="text-xs font-semibold text-slate-500">Haz clic en una foto para ampliarla</span>
-      </div>
-      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Populated by JS (from IndexedDB) -->
-      </div>
-      <div id="gallery-empty" class="hidden text-center py-14 rounded-2xl border-2 border-dashed border-slate-300 bg-white">
-        <p class="font-heading font-bold text-navy-900 text-base">Aún no hay fotos publicadas</p>
-        <p class="text-sm text-slate-500 mt-1">Sube fotos de tus carreras directamente desde el Panel de Control oculto (pestaña Galería).</p>
-      </div>
-    </div>
-  </section>
+        <div id="results-list" class="grid gap-4"></div>
 
-  <!-- ==================== CENTRO DE RESULTADOS DESCARGABLES ==================== -->
-  <section id="resultados" class="py-20 bg-white border-t border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 reveal">
-        <div>
-          <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Descarga Directa</span>
-          <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase text-navy-900 mt-1">Centro de Resultados</h2>
-          <p class="text-sm text-slate-600 mt-1">Busca tu carrera y descarga directamente el archivo oficial de tiempos.</p>
-        </div>
-        <div class="w-full md:w-72">
-          <input id="results-search" type="search" placeholder="Buscar carrera o categoría..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slatebg text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+        <!-- PRÓXIMAMENTE Card (shown when empty) -->
+        <div id="results-empty" class="hidden max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
+          <div class="track-lines"></div>
+          <div class="relative z-10 space-y-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-electric-blue/25 border border-electric-blue/50 text-blue-300 mx-auto">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase">Próximamente</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight">Resultados Oficiales</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">Los tiempos y archivos descargables de las próximas carreras se publicarán aquí al finalizar cada evento.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div id="results-list" class="grid gap-4">
-        <!-- Populated by JS (real downloadable files from IndexedDB) -->
-      </div>
-      <div id="results-empty" class="hidden text-center py-12 rounded-2xl border-2 border-dashed border-slate-300 bg-slatebg">
-        <p class="font-heading font-bold text-navy-900">No hay archivos de resultados disponibles</p>
-        <p class="text-sm text-slate-500 mt-1">Sube archivos PDF, Excel, CSV o imágenes desde el Panel de Control (pestaña Resultados).</p>
-      </div>
-    </div>
-  </section>
+    <!-- ========== PAGE 7: UBÍCANOS / CONTACTO ========== -->
+    <section id="page-ubicanos" class="page-view bg-slatebg py-16 sm:py-20 min-h-[70vh]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">Encuéntranos</span>
+          <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">Ubícanos en</h1>
+          <p class="text-slate-600 mt-2 text-sm sm:text-base">Visítanos o contáctanos para coordinar el cronometraje y los dorsales de tu próximo evento.</p>
+        </div>
 
-  <!-- ==================== BANNER APP & CONTACTO ==================== -->
-  <section id="contacto" class="hero-track-bg py-20 text-white">
+        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+          <div class="lg:col-span-5 bg-navy-900 text-white rounded-3xl p-8 shadow-2xl flex flex-col justify-between space-y-6">
+            <div class="space-y-5">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Dirección</span>
+                <p id="loc-address-page" class="text-base font-semibold mt-1">Santa Ana, El Salvador</p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Horario de Atención</span>
+                <p id="loc-hours-page" class="text-sm text-slate-300 mt-1">Lunes a Viernes: 8:00 AM - 5:00 PM | Sábados: 8:00 AM - 12:00 PM</p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Teléfono / WhatsApp</span>
+                <p id="loc-phone-page" class="text-sm font-semibold text-white mt-1">+503 7000 0000</p>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Correo Electrónico</span>
+                <p id="loc-email-page" class="text-sm text-slate-300 mt-1">contacto@newtrackdigital.com</p>
+              </div>
+            </div>
+
+            <div class="pt-5 border-t border-white/10 space-y-3">
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Síguenos en redes</span>
+              <div id="social-links-page" class="flex flex-wrap gap-2.5"></div>
+              <button onclick="openQuoteModal()" class="w-full mt-3 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase py-3 rounded-xl shadow-red-glow cursor-pointer transition-all">
+                Cotizar mi evento
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white min-h-[380px]">
+            <iframe id="map-iframe-page" class="w-full h-full min-h-[380px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Mapa de ubicación New Track Digital"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== DYNAMIC CUSTOM PAGES CONTAINER ========== -->
+    <div id="custom-pages-container"></div>
+
+  </main>
+
+  <!-- ==================== BLOQUE GLOBAL: UBÍCANOS EN + MAPA (CERCA DEL FOOTER) ==================== -->
+  <section id="ubicanos-footer-strip" class="hero-track-bg py-14 text-white border-t border-white/10">
     <div class="track-lines"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-7 text-center lg:text-left reveal">
-          <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 border border-white/15 mb-5">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-            </svg>
-          </div>
-          <h2 id="app-title" class="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight">Lleva cada segundo contigo.</h2>
-          <p id="app-subtitle" class="text-slate-300 mt-3 text-base sm:text-lg max-w-xl mx-auto lg:mx-0">
-            Tus resultados, tiempos, splits y fotografías en la app oficial de NTD.
-          </p>
-
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-7">
-            <a id="app-google-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition-all">
-              <span class="text-left leading-tight">
-                <span class="block text-[10px] text-slate-300 uppercase">Disponible en</span>
-                <span class="block text-sm font-heading font-bold">Google Play</span>
-              </span>
-            </a>
-            <a id="app-apple-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 transition-all">
-              <span class="text-left leading-tight">
-                <span class="block text-[10px] text-slate-300 uppercase">Consíguelo en</span>
-                <span class="block text-sm font-heading font-bold">App Store</span>
-              </span>
-            </a>
-          </div>
-
-          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm text-slate-300">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 space-y-3 text-center lg:text-left">
+          <span class="text-[10px] font-heading font-bold tracking-[0.22em] uppercase text-racing-red">Ubícanos en</span>
+          <h2 id="loc-address-footer" class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">Santa Ana, El Salvador</h2>
+          <p id="loc-hours-footer" class="text-sm text-slate-300">Lunes a Viernes: 8:00 AM - 5:00 PM</p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-300 pt-1">
             <span id="contact-email-display">contacto@newtrackdigital.com</span>
+            <span>·</span>
             <span id="contact-phone-display">+503 7000 0000</span>
           </div>
-        </div>
-
-        <div class="lg:col-span-5 flex justify-center reveal">
-          <div class="w-64 rounded-[2.2rem] bg-navy-950 border-[6px] border-slate-700/80 shadow-2xl p-4">
-            <div class="w-20 h-4 bg-slate-800 rounded-full mx-auto mb-4"></div>
-            <div class="rounded-2xl bg-gradient-to-br from-navy-800 to-navy-900 border border-white/10 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="font-display font-extrabold text-lg text-white">NTD LIVE</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-racing-red text-white font-bold">META</span>
-              </div>
-              <div class="bg-white/5 rounded-xl p-3">
-                <span class="text-[10px] text-slate-400 uppercase block">Tu Tiempo Oficial</span>
-                <span class="font-display text-3xl font-extrabold text-white tracking-wide">01:08:14</span>
-                <span class="block text-[11px] text-emerald-400 font-semibold mt-1">Ritmo: 3:14 min/km</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-center">
-                <div class="bg-white/5 rounded-lg p-2">
-                  <span class="block text-[9px] text-slate-400 uppercase">Pos. General</span>
-                  <span class="font-display text-xl font-bold text-white">#1</span>
-                </div>
-                <div class="bg-white/5 rounded-lg p-2">
-                  <span class="block text-[9px] text-slate-400 uppercase">Dorsal</span>
-                  <span class="font-display text-xl font-bold text-racing-red">1042</span>
-                </div>
-              </div>
-            </div>
+          <div class="pt-3 flex flex-wrap justify-center lg:justify-start gap-2" id="app-buttons-footer">
+            <a id="app-google-link" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">Google Play</a>
+            <a id="app-apple-link" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">App Store</a>
           </div>
+        </div>
+        <div class="lg:col-span-7 rounded-2xl overflow-hidden shadow-2xl border border-white/15 h-56 sm:h-64 bg-navy-800">
+          <iframe id="map-iframe-footer" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Ubicación New Track Digital"></iframe>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-white border-t border-slate-200 py-10 text-center">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-      <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-600 font-medium">
-        <a href="#inicio" onclick="event.preventDefault(); openQuoteModal();" class="hover:text-navy-900 transition-colors">Contacto</a>
+  <footer class="bg-white border-t border-slate-200 py-8 text-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div id="social-links-footer" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-slate-600 font-medium">
+        <a href="#ubicanos" onclick="event.preventDefault(); navigateTo('ubicanos')" class="hover:text-navy-900 transition-colors">Ubícanos</a>
+        <span class="text-slate-300">·</span>
+        <a href="#" onclick="event.preventDefault(); openQuoteModal();" class="hover:text-navy-900 transition-colors">Contacto</a>
         <span class="text-slate-300">·</span>
         <a href="#" onclick="event.preventDefault(); showToast('Política de privacidad — New Track Digital.');" class="hover:text-navy-900 transition-colors">Política de privacidad</a>
         <span class="text-slate-300">·</span>
@@ -609,7 +666,6 @@
   <!-- ==================== PANEL DE CONTROL OCULTO COMPLETO ==================== -->
   <div id="admin-panel" class="fixed inset-0 z-[150] hidden bg-navy-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
-      <!-- Top Bar -->
       <div class="bg-navy-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Panel de Control Oculto</span>
@@ -620,15 +676,16 @@
 
       <!-- Tabs Navigation -->
       <div class="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex flex-wrap gap-2">
-        <button type="button" onclick="switchAdminTab('general')" id="tab-btn-general" class="admin-tab-btn admin-tab-active px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">1. General y Hero</button>
-        <button type="button" onclick="switchAdminTab('stats')" id="tab-btn-stats" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">2. Estadísticas y Servicios</button>
-        <button type="button" onclick="switchAdminTab('events')" id="tab-btn-events" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">3. Eventos</button>
-        <button type="button" onclick="switchAdminTab('gallery')" id="tab-btn-gallery" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">4. Galería de Fotos</button>
-        <button type="button" onclick="switchAdminTab('results')" id="tab-btn-results" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">5. Resultados (Archivos)</button>
-        <button type="button" onclick="switchAdminTab('backup')" id="tab-btn-backup" class="admin-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer transition-all">6. Respaldo / Datos</button>
+        <button type="button" onclick="switchAdminTab('general')" id="tab-btn-general" class="admin-tab-btn admin-tab-active px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">1. General</button>
+        <button type="button" onclick="switchAdminTab('stats')" id="tab-btn-stats" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">2. Contadores / Servicios</button>
+        <button type="button" onclick="switchAdminTab('events')" id="tab-btn-events" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">3. Eventos</button>
+        <button type="button" onclick="switchAdminTab('gallery')" id="tab-btn-gallery" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">4. Galería</button>
+        <button type="button" onclick="switchAdminTab('results')" id="tab-btn-results" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">5. Resultados</button>
+        <button type="button" onclick="switchAdminTab('pages')" id="tab-btn-pages" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">6. Páginas / Menú</button>
+        <button type="button" onclick="switchAdminTab('social')" id="tab-btn-social" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">7. Redes y Mapa</button>
+        <button type="button" onclick="switchAdminTab('backup')" id="tab-btn-backup" class="admin-tab-btn px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-white text-navy-900 cursor-pointer">8. Respaldo</button>
       </div>
 
-      <!-- Tab Content Area -->
       <div class="p-5 sm:p-6">
         <!-- TAB 1: GENERAL Y HERO -->
         <div id="tab-general" class="admin-tab-content space-y-5">
@@ -637,7 +694,7 @@
               <div id="adm-logo-preview" class="w-14 h-12 rounded-lg bg-white border border-slate-300 flex items-center justify-center p-1 overflow-hidden"></div>
               <div>
                 <p class="text-xs font-bold uppercase text-navy-900">Logo de la Página</p>
-                <p class="text-xs text-slate-500">Sube tu PNG/JPG desde tu dispositivo o usa el SVG NTD.</p>
+                <p class="text-xs text-slate-500">Sube tu PNG/JPG o usa el SVG NTD.</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -650,7 +707,7 @@
           </div>
 
           <div class="grid sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Siglas de Marca (Header)</label><input id="adm-brand-short" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Siglas (Header)</label><input id="adm-brand-short" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nombre de Marca</label><input id="adm-brand-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Kicker del Hero</label><input id="adm-eyebrow" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Botón Principal Hero</label><input id="adm-hero-btn1" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
@@ -661,29 +718,26 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Teléfono visible</label><input id="adm-phone" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label><input id="adm-email" type="email" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Copyright del Footer</label><input id="adm-copyright" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Título Banner App</label><input id="adm-app-title" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Subtítulo Banner App</label><input id="adm-app-subtitle" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Enlace Google Play</label><input id="adm-google-link" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Enlace App Store</label><input id="adm-apple-link" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
           </div>
-
           <div class="flex justify-end pt-3 border-t border-slate-200">
-            <button type="button" onclick="saveGeneralTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar General y Hero</button>
+            <button type="button" onclick="saveGeneralTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar General</button>
           </div>
         </div>
 
-        <!-- TAB 2: ESTADÍSTICAS Y SERVICIOS -->
+        <!-- TAB 2: CONTADORES Y SERVICIOS -->
         <div id="tab-stats" class="admin-tab-content hidden space-y-6">
           <div>
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900 mb-3">4 Contadores en Vivo</h4>
-            <div id="adm-stats-editor" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900 mb-3">3 Contadores en Vivo (Centrados)</h4>
+            <div id="adm-stats-editor" class="grid sm:grid-cols-3 gap-3"></div>
           </div>
           <div>
             <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900 mb-3">3 Tarjetas de Servicios</h4>
             <div id="adm-services-editor" class="space-y-4"></div>
           </div>
           <div class="flex justify-end pt-3 border-t border-slate-200">
-            <button type="button" onclick="saveStatsAndServicesTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar Estadísticas y Servicios</button>
+            <button type="button" onclick="saveStatsAndServicesTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar Contadores y Servicios</button>
           </div>
         </div>
 
@@ -699,46 +753,87 @@
           </div>
         </div>
 
-        <!-- TAB 4: GALERÍA DE FOTOS -->
+        <!-- TAB 4: GALERÍA -->
         <div id="tab-gallery" class="admin-tab-content hidden space-y-5">
           <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Fotos a la Galería (guardadas en la página)</h4>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Fotos a la Galería</h4>
             <div class="grid sm:grid-cols-3 gap-3">
               <input id="gal-input-title" type="text" placeholder="Título (ej. Salida 21K)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <input id="gal-input-event" type="text" placeholder="Evento (ej. UltraES 2027)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <label class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">
-                Seleccionar Fotos (1 o varias)
+                Seleccionar Fotos
                 <input id="gal-input-files" type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
               </label>
             </div>
-            <p class="text-[11px] text-slate-500">Las imágenes se comprimen automáticamente en formato optimizado y se guardan en IndexedDB.</p>
+            <p class="text-[11px] text-slate-500">Si no hay fotos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
           </div>
           <div id="adm-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         </div>
 
-        <!-- TAB 5: RESULTADOS (ARCHIVOS DESCARGABLES) -->
+        <!-- TAB 5: RESULTADOS -->
         <div id="tab-results" class="admin-tab-content hidden space-y-5">
           <form id="adm-result-form" class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados (PDF, CSV, Excel, Word o Imagen)</h4>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados</h4>
             <div class="grid sm:grid-cols-3 gap-3">
-              <input id="res-input-event" type="text" required placeholder="Nombre del Evento (ej. UltraES 2027)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input id="res-input-date" type="text" required placeholder="Fecha (ej. 6 Feb 2027)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia (ej. 21K y 42K)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="res-input-event" type="text" required placeholder="Nombre del Evento" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="res-input-date" type="text" required placeholder="Fecha" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white hover:file:bg-electric-blue cursor-pointer" />
+              <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
               <button type="submit" class="px-5 py-2.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Publicar Resultado</button>
             </div>
+            <p class="text-[11px] text-slate-500">Si no hay archivos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
           </form>
           <div id="adm-results-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- TAB 6: RESPALDO / DATOS -->
+        <!-- TAB 6: PÁGINAS / MENÚ PERSONALIZADO -->
+        <div id="tab-pages" class="admin-tab-content hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Pestañas y Páginas Personalizadas</h4>
+              <p class="text-xs text-slate-500">Si dejas el contenido vacío, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
+            </div>
+            <button type="button" onclick="addAdminCustomPage()" class="px-3.5 py-2 rounded-lg bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">+ Nueva Pestaña</button>
+          </div>
+          <div id="adm-pages-list" class="space-y-3"></div>
+          <div class="flex justify-end pt-3 border-t border-slate-200">
+            <button type="button" onclick="saveCustomPagesTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar Páginas</button>
+          </div>
+        </div>
+
+        <!-- TAB 7: REDES SOCIALES Y MAPA -->
+        <div id="tab-social" class="admin-tab-content hidden space-y-6">
+          <div>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900 mb-3">Redes Sociales (deja vacío para ocultar)</h4>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Facebook URL</label><input id="adm-soc-fb" type="text" placeholder="https://facebook.com/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Instagram URL</label><input id="adm-soc-ig" type="text" placeholder="https://instagram.com/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">TikTok URL</label><input id="adm-soc-tt" type="text" placeholder="https://tiktok.com/@..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">YouTube URL</label><input id="adm-soc-yt" type="text" placeholder="https://youtube.com/@..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp Enlace Directo</label><input id="adm-soc-wa" type="text" placeholder="https://wa.me/50370000000" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900 mb-3">Ubícanos en + Mapa de Google</h4>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Dirección visible</label><input id="adm-loc-address" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Horario de atención</label><input id="adm-loc-hours" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">URL Embed de Google Maps (src del iframe)</label><input id="adm-loc-map" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" /></div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-3 border-t border-slate-200">
+            <button type="button" onclick="saveSocialAndMapTab()" class="px-6 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading text-xs font-bold uppercase tracking-wider shadow-red-glow cursor-pointer">Guardar Redes y Mapa</button>
+          </div>
+        </div>
+
+        <!-- TAB 8: RESPALDO -->
         <div id="tab-backup" class="admin-tab-content hidden space-y-5">
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="p-5 rounded-xl bg-slatebg border border-slate-200 space-y-3">
               <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Exportar Respaldo (JSON)</h4>
-              <p class="text-xs text-slate-600">Descarga toda la configuración de textos, eventos, servicios y metadatos.</p>
+              <p class="text-xs text-slate-600">Descarga toda la configuración de textos, eventos, redes y páginas.</p>
               <button type="button" onclick="exportConfigJSON()" class="px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold uppercase cursor-pointer">Descargar JSON</button>
             </div>
             <div class="p-5 rounded-xl bg-slatebg border border-slate-200 space-y-3">
@@ -753,7 +848,7 @@
           <div class="p-5 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 class="font-heading text-sm font-extrabold uppercase text-racing-red">Restaurar Valores de Fábrica</h4>
-              <p class="text-xs text-red-700">Reinicia textos, estadísticas y eventos a su configuración original.</p>
+              <p class="text-xs text-red-700">Reinicia textos, contadores, eventos, redes y páginas.</p>
             </div>
             <button type="button" onclick="resetToDefaults()" class="px-4 py-2 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase cursor-pointer">Restaurar Todo</button>
           </div>
@@ -764,10 +859,11 @@
 
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    const STORAGE_KEY = 'ntd_site_config_v2';
+    const STORAGE_KEY = 'ntd_site_config_v3';
     const DB_NAME = 'NTD_MediaDB';
     const DB_VERSION = 1;
     let db = null;
+    let currentPage = 'inicio';
 
     const DEFAULT_LOGO_SVG = `
       <svg viewBox="0 0 110 72" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -792,13 +888,23 @@
       whatsapp: '50370000000',
       phone: '+503 7000 0000',
       email: 'contacto@newtrackdigital.com',
-      appTitle: 'Lleva cada segundo contigo.',
-      appSubtitle: 'Tus resultados, tiempos, splits y fotografías en la app oficial de NTD.',
       googlePlayUrl: '#',
       appStoreUrl: '#',
       copyright: '© 2027 New Track Digital',
+      location: {
+        address: 'Santa Ana, El Salvador',
+        hours: 'Lunes a Viernes: 8:00 AM - 5:00 PM | Sábados: 8:00 AM - 12:00 PM',
+        mapEmbedUrl: 'https://maps.google.com/maps?q=Santa%20Ana,%20El%20Salvador&t=&z=13&ie=UTF8&iwloc=&output=embed'
+      },
+      social: {
+        facebook: 'https://facebook.com/',
+        instagram: 'https://instagram.com/',
+        tiktok: 'https://tiktok.com/',
+        youtube: 'https://youtube.com/',
+        whatsapp: 'https://wa.me/50370000000'
+      },
+      // 3 LIVE COUNTERS ONLY (First counter removed)
       stats: [
-        { value: '+180', label: 'Carreras Cronometradas', color: 'text-white' },
         { value: '+120K', label: 'Atletas Registrados', color: 'text-racing-red' },
         { value: '99.98%', label: 'Precisión RFID', color: 'text-blue-400' },
         { value: '8', label: 'Países con Cobertura', color: 'text-white' }
@@ -829,12 +935,23 @@
       events: [
         { id: 'ev-1', code: 'SV', name: 'UltraES 2027', date: '5 y 6 de febrero', location: 'El Salvador', status: 'Inscripciones abiertas', distances: '21K · 42K · 80K', imageKey: '' },
         { id: 'ev-2', code: 'NI', name: 'CALA Nicaragua', date: '28 de febrero', location: 'Nicaragua', status: 'Inscripciones abiertas', distances: '5K · 10K · 21K', imageKey: '' }
-      ]
+      ],
+      customPages: []
     };
+
+    const CORE_NAV = [
+      { id: 'inicio', label: 'Inicio' },
+      { id: 'servicios', label: 'Servicios' },
+      { id: 'dorsales', label: 'Dorsales' },
+      { id: 'eventos', label: 'Eventos' },
+      { id: 'galeria', label: 'Galería' },
+      { id: 'resultados', label: 'Resultados' },
+      { id: 'ubicanos', label: 'Ubícanos' }
+    ];
 
     let siteConfig = loadConfig();
 
-    // ==================== INDEXEDDB HELPERS ====================
+    // ==================== INDEXEDDB ====================
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -848,44 +965,38 @@
         req.onerror = (e) => reject(e.target.error);
       });
     }
-
-    function idbPut(storeName, value) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        tx.objectStore(storeName).put(value);
-        tx.oncomplete = () => resolve();
-        tx.onerror = (e) => reject(e.target.error);
+    function idbPut(store, val) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = () => res();
+        tx.onerror = (e) => rej(e.target.error);
       });
     }
-
-    function idbGet(storeName, key) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const req = tx.objectStore(storeName).get(key);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = (e) => reject(e.target.error);
+    function idbGet(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = (e) => rej(e.target.error);
       });
     }
-
-    function idbGetAll(storeName) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const req = tx.objectStore(storeName).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = (e) => reject(e.target.error);
+    function idbGetAll(store) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = (e) => rej(e.target.error);
       });
     }
-
-    function idbDelete(storeName, key) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        tx.objectStore(storeName).delete(key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = (e) => reject(e.target.error);
+    function idbDelete(store, key) {
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res();
+        tx.onerror = (e) => rej(e.target.error);
       });
     }
-
-    // Compress image to optimized JPEG dataURL
     function compressImage(file, maxWidth = 1200, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -896,8 +1007,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = reject;
@@ -908,32 +1018,29 @@
       });
     }
 
-    // ==================== CONFIG STORAGE ====================
+    // ==================== CONFIG HELPERS ====================
     function loadConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_CONFIG);
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
           ...DEFAULT_CONFIG,
-          ...parsed,
-          stats: Array.isArray(parsed.stats) ? parsed.stats : structuredClone(DEFAULT_CONFIG.stats),
-          services: Array.isArray(parsed.services) ? parsed.services : structuredClone(DEFAULT_CONFIG.services),
-          events: Array.isArray(parsed.events) ? parsed.events : structuredClone(DEFAULT_CONFIG.events)
+          ...p,
+          location: { ...DEFAULT_CONFIG.location, ...(p.location || {}) },
+          social: { ...DEFAULT_CONFIG.social, ...(p.social || {}) },
+          stats: Array.isArray(p.stats) && p.stats.length ? p.stats.slice(-3) : structuredClone(DEFAULT_CONFIG.stats),
+          services: Array.isArray(p.services) ? p.services : structuredClone(DEFAULT_CONFIG.services),
+          events: Array.isArray(p.events) ? p.events : structuredClone(DEFAULT_CONFIG.events),
+          customPages: Array.isArray(p.customPages) ? p.customPages : []
         };
       } catch {
         return structuredClone(DEFAULT_CONFIG);
       }
     }
-
     function saveConfig() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(siteConfig));
-      } catch (err) {
-        console.error(err);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(siteConfig)); } catch (e) { console.error(e); }
     }
-
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -942,11 +1049,114 @@
 
     let toastTimer;
     function showToast(msg) {
-      const toast = document.getElementById('toast');
+      const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('hidden');
+      t.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ==================== SPA ROUTER ====================
+    function navigateTo(pageId) {
+      const allViews = document.querySelectorAll('.page-view');
+      let target = document.getElementById(`page-${pageId}`);
+      if (!target) {
+        pageId = 'inicio';
+        target = document.getElementById('page-inicio');
+      }
+      currentPage = pageId;
+      allViews.forEach((v) => v.classList.remove('active-page'));
+      target.classList.add('active-page');
+      renderNavMenus();
+      toggleMobileMenu(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', `#${pageId}`);
+    }
+
+    function renderNavMenus() {
+      const items = [
+        ...CORE_NAV,
+        ...siteConfig.customPages.map((cp) => ({ id: cp.id, label: cp.title || 'Nueva Página' }))
+      ];
+      const desktopNav = document.getElementById('desktop-nav');
+      desktopNav.innerHTML = items.map((it) => `
+        <button type="button" onclick="navigateTo('${escapeHtml(it.id)}')" class="px-3 py-2 rounded-lg transition-all cursor-pointer hover:text-white hover:bg-white/10 ${currentPage === it.id ? 'nav-link-active' : ''}">
+          ${escapeHtml(it.label)}
+        </button>
+      `).join('');
+
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenu.innerHTML = items.map((it) => `
+        <button type="button" onclick="navigateTo('${escapeHtml(it.id)}')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${currentPage === it.id ? 'bg-racing-red text-white' : 'text-slate-200 hover:bg-white/10'}">
+          ${escapeHtml(it.label)}
+        </button>
+      `).join('') + `
+        <button onclick="openQuoteModal(); toggleMobileMenu(false);" class="w-full mt-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-3 rounded-lg shadow-red-glow">
+          Cotiza tu evento
+        </button>`;
+    }
+
+    // ==================== SOCIAL ICONS ====================
+    function renderSocialLinks() {
+      const s = siteConfig.social || {};
+      const defs = [
+        { key: 'facebook', label: 'Facebook', bg: 'bg-[#1877F2]', svg: '<path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>' },
+        { key: 'instagram', label: 'Instagram', bg: 'bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]', svg: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>' },
+        { key: 'tiktok', label: 'TikTok', bg: 'bg-black', svg: '<path d="M9 12a4 4 0 104 4V4a5 5 0 005 5"/>' },
+        { key: 'youtube', label: 'YouTube', bg: 'bg-[#FF0000]', svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>' },
+        { key: 'whatsapp', label: 'WhatsApp', bg: 'bg-[#25D366]', svg: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>' }
+      ];
+      const html = defs
+        .filter((d) => s[d.key] && s[d.key].trim() !== '')
+        .map((d) => `
+          <a href="${escapeHtml(s[d.key])}" target="_blank" rel="noopener" aria-label="${d.label}" title="${d.label}" class="${d.bg} text-white w-10 h-10 rounded-xl flex items-center justify-center shadow hover:scale-110 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d.svg}</svg>
+          </a>
+        `).join('');
+      document.getElementById('social-links-page').innerHTML = html;
+      document.getElementById('social-links-footer').innerHTML = html;
+    }
+
+    // ==================== RENDER CUSTOM PAGES ====================
+    async function renderCustomPages() {
+      const container = document.getElementById('custom-pages-container');
+      const pagesHtml = await Promise.all(siteConfig.customPages.map(async (cp) => {
+        const hasText = (cp.content || '').trim().length > 0;
+        let imgHtml = '';
+        if (cp.imageKey && db) {
+          const rec = await idbGet('media', cp.imageKey);
+          if (rec && rec.data) {
+            imgHtml = `<img src="${rec.data}" alt="${escapeHtml(cp.title)}" class="w-full max-w-3xl mx-auto rounded-2xl shadow-xl mb-8 object-cover max-h-[420px]" />`;
+          }
+        }
+        const isEmpty = !hasText && !imgHtml;
+        return `
+          <section id="page-${escapeHtml(cp.id)}" class="page-view bg-slatebg py-16 sm:py-20 min-h-[70vh] ${currentPage === cp.id ? 'active-page' : ''}">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="text-center mb-10">
+                <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red">New Track Digital</span>
+                <h1 class="font-display text-5xl sm:text-6xl font-extrabold uppercase text-navy-900 mt-1">${escapeHtml(cp.title)}</h1>
+              </div>
+              ${isEmpty ? `
+                <div class="max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
+                  <div class="track-lines"></div>
+                  <div class="relative z-10 space-y-4">
+                    <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase">Próximamente</span>
+                    <h2 class="font-display text-4xl font-extrabold uppercase">Sección en Construcción</h2>
+                    <p class="text-slate-300 text-sm">Estamos preparando el contenido de esta sección. ¡Vuelve pronto!</p>
+                  </div>
+                </div>
+              ` : `
+                <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-card border border-slate-200">
+                  ${imgHtml}
+                  <div class="text-slate-700 text-base leading-relaxed whitespace-pre-line">${escapeHtml(cp.content)}</div>
+                </div>
+              `}
+            </div>
+          </section>
+        `;
+      }));
+      container.innerHTML = pagesHtml.join('');
     }
 
     // ==================== RENDER SITE ====================
@@ -959,44 +1169,49 @@
       document.getElementById('hero-subtitle').textContent = siteConfig.subtitle;
       document.getElementById('hero-btn-1').textContent = siteConfig.heroBtn1;
       document.getElementById('hero-btn-2').textContent = siteConfig.heroBtn2;
-      document.getElementById('app-title').textContent = siteConfig.appTitle;
-      document.getElementById('app-subtitle').textContent = siteConfig.appSubtitle;
       document.getElementById('app-google-link').href = siteConfig.googlePlayUrl || '#';
       document.getElementById('app-apple-link').href = siteConfig.appStoreUrl || '#';
       document.getElementById('contact-email-display').textContent = siteConfig.email;
       document.getElementById('contact-phone-display').textContent = siteConfig.phone;
       document.getElementById('footer-copyright').textContent = siteConfig.copyright;
 
-      // Logo (Custom or Default SVG)
+      // Location & Map
+      const loc = siteConfig.location || DEFAULT_CONFIG.location;
+      document.getElementById('loc-address-page').textContent = loc.address;
+      document.getElementById('loc-hours-page').textContent = loc.hours;
+      document.getElementById('loc-phone-page').textContent = siteConfig.phone;
+      document.getElementById('loc-email-page').textContent = siteConfig.email;
+      document.getElementById('loc-address-footer').textContent = loc.address;
+      document.getElementById('loc-hours-footer').textContent = loc.hours;
+      document.getElementById('map-iframe-page').src = loc.mapEmbedUrl;
+      document.getElementById('map-iframe-footer').src = loc.mapEmbedUrl;
+
+      // Logo
       let logoHtml = DEFAULT_LOGO_SVG;
       if (siteConfig.hasCustomLogo && db) {
         const logoRec = await idbGet('media', 'custom_logo');
-        if (logoRec && logoRec.data) {
-          logoHtml = `<img src="${logoRec.data}" alt="Logo" class="w-full h-full object-contain" />`;
-        }
+        if (logoRec && logoRec.data) logoHtml = `<img src="${logoRec.data}" alt="Logo" class="w-full h-full object-contain" />`;
       }
       document.getElementById('brand-logo-container').innerHTML = logoHtml;
       document.getElementById('bib-logo-slot').innerHTML = logoHtml;
       const admLogoPrev = document.getElementById('adm-logo-preview');
       if (admLogoPrev) admLogoPrev.innerHTML = logoHtml;
 
-      // Stats
-      document.getElementById('stats-grid').innerHTML = siteConfig.stats.map((s) => `
-        <div>
-          <div class="font-display text-3xl sm:text-4xl font-extrabold ${s.color || 'text-white'}">${escapeHtml(s.value)}</div>
-          <div class="text-xs sm:text-sm text-slate-400 mt-1 uppercase tracking-wider font-medium">${escapeHtml(s.label)}</div>
+      // 3 Centered Live Counters
+      document.getElementById('stats-grid').innerHTML = siteConfig.stats.slice(0, 3).map((s) => `
+        <div class="px-4 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+          <div class="font-display text-4xl sm:text-5xl font-extrabold ${s.color || 'text-white'}">${escapeHtml(s.value)}</div>
+          <div class="text-xs sm:text-sm text-slate-300 mt-1 uppercase tracking-wider font-medium">${escapeHtml(s.label)}</div>
         </div>
       `).join('');
 
       // Services
       const srvGrid = document.getElementById('services-grid');
-      const srvCards = await Promise.all(siteConfig.services.map(async (srv) => {
+      srvGrid.innerHTML = (await Promise.all(siteConfig.services.map(async (srv) => {
         let imgHtml = '';
         if (srv.imageKey && db) {
           const rec = await idbGet('media', srv.imageKey);
-          if (rec && rec.data) {
-            imgHtml = `<img src="${rec.data}" alt="${escapeHtml(srv.title)}" class="w-full h-40 object-cover rounded-xl mb-5 border border-slate-200" />`;
-          }
+          if (rec && rec.data) imgHtml = `<img src="${rec.data}" alt="${escapeHtml(srv.title)}" class="w-full h-40 object-cover rounded-xl mb-5 border border-slate-200" />`;
         }
         const bullets = (srv.bullets || '').split(',').map((b) => b.trim()).filter(Boolean);
         return `
@@ -1010,20 +1225,16 @@
               ${bullets.map((b) => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-racing-red"></span>${escapeHtml(b)}</li>`).join('')}
             </ul>
           </div>`;
-      }));
-      srvGrid.innerHTML = srvCards.join('');
+      }))).join('');
 
-      // Events
-      const evGrid = document.getElementById('events-grid');
+      // Events (both full page and home preview)
       const evCards = await Promise.all(siteConfig.events.map(async (ev) => {
         const isOpen = (ev.status || '').toLowerCase().includes('abierta');
         const badgeCls = isOpen ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-electric-bright border-blue-200';
         let bannerHtml = '';
         if (ev.imageKey && db) {
           const rec = await idbGet('media', ev.imageKey);
-          if (rec && rec.data) {
-            bannerHtml = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-40 object-cover rounded-xl mb-4" />`;
-          }
+          if (rec && rec.data) bannerHtml = `<img src="${rec.data}" alt="${escapeHtml(ev.name)}" class="w-full h-40 object-cover rounded-xl mb-4" />`;
         }
         return `
           <div class="group rounded-2xl bg-slatebg border border-slate-200/80 p-6 hover:bg-white hover:shadow-card hover:border-racing-red/30 transition-all duration-300">
@@ -1044,15 +1255,19 @@
             </div>
           </div>`;
       }));
-      evGrid.innerHTML = evCards.join('');
+      document.getElementById('events-grid').innerHTML = evCards.join('');
+      document.getElementById('home-events-preview').innerHTML = evCards.slice(0, 2).join('');
 
+      await renderCustomPages();
+      renderNavMenus();
+      renderSocialLinks();
       await renderGallery();
       await renderResults();
     }
 
     // ==================== GALLERY ====================
     async function renderGallery() {
-      if (!db) return;
+      if (!db) { document.getElementById('gallery-empty').classList.remove('hidden'); return; }
       const items = (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt);
       const grid = document.getElementById('gallery-grid');
       const empty = document.getElementById('gallery-empty');
@@ -1072,34 +1287,28 @@
         </div>
       `).join('');
     }
-
     async function openLightbox(id) {
       const item = await idbGet('gallery', id);
       if (!item) return;
       document.getElementById('lightbox-img').src = item.data;
       document.getElementById('lightbox-title').textContent = item.title || 'Foto del evento';
       document.getElementById('lightbox-event').textContent = item.event || 'New Track Digital';
-      const lb = document.getElementById('lightbox');
-      lb.classList.remove('hidden');
-      lb.classList.add('flex');
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.getElementById('lightbox').classList.add('flex');
     }
     function closeLightbox() {
-      const lb = document.getElementById('lightbox');
-      lb.classList.add('hidden');
-      lb.classList.remove('flex');
+      document.getElementById('lightbox').classList.add('hidden');
+      document.getElementById('lightbox').classList.remove('flex');
     }
-    document.getElementById('lightbox').addEventListener('click', (e) => {
-      if (e.target.id === 'lightbox') closeLightbox();
-    });
+    document.getElementById('lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
 
-    // ==================== RESULTS (DOWNLOADABLE) ====================
+    // ==================== RESULTS ====================
     async function renderResults(filterText = '') {
-      if (!db) return;
+      if (!db) { document.getElementById('results-empty').classList.remove('hidden'); return; }
       const q = filterText.trim().toLowerCase();
       const items = (await idbGetAll('results'))
         .sort((a, b) => b.createdAt - a.createdAt)
         .filter((r) => !q || `${r.event} ${r.category} ${r.date} ${r.fileName}`.toLowerCase().includes(q));
-
       const list = document.getElementById('results-list');
       const empty = document.getElementById('results-empty');
       if (!items.length) {
@@ -1121,15 +1330,12 @@
             </div>
           </div>
           <button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Descargar
           </button>
         </div>
       `).join('');
     }
-
     document.getElementById('results-search').addEventListener('input', (e) => renderResults(e.target.value));
-
     async function downloadResultFile(id) {
       const rec = await idbGet('results', id);
       if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
@@ -1143,11 +1349,10 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Descargando ' + rec.fileName);
     }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / 1048576).toFixed(2) + ' MB';
+    function formatBytes(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1048576).toFixed(2) + ' MB';
     }
 
     // ==================== BIB PREVIEWER ====================
@@ -1157,7 +1362,6 @@
     document.getElementById('bib-number-input').addEventListener('input', (e) => {
       document.getElementById('bib-number-display').textContent = e.target.value || '0000';
     });
-
     function setBibTheme(theme) {
       document.querySelectorAll('.bib-theme-btn').forEach((btn) => {
         btn.className = 'bib-theme-btn px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-white text-navy-900 border border-slate-300 hover:border-navy-900 cursor-pointer transition-all';
@@ -1190,7 +1394,6 @@
       mobileMenu.classList.toggle('hidden', typeof force === 'boolean' ? !force : !mobileMenu.classList.contains('hidden'));
     }
     document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileMenu());
-    document.querySelectorAll('.mobile-link').forEach((l) => l.addEventListener('click', () => toggleMobileMenu(false)));
 
     const quoteModal = document.getElementById('quote-modal');
     function openQuoteModal(prefill) {
@@ -1212,7 +1415,7 @@
       e.target.reset();
     });
 
-    // Live Hero Clock
+    // Live Clock
     let clockSeconds = 42 * 60 + 18;
     setInterval(() => {
       clockSeconds++;
@@ -1223,12 +1426,6 @@
       const el = document.getElementById('hero-live-clock');
       if (el) el.innerHTML = `${h}:${m}:${s}<span class="text-2xl text-racing-red">.${ms}</span>`;
     }, 1000);
-
-    // Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) en.target.classList.add('active'); });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
     // ==================== HIDDEN ADMIN PANEL ====================
     let footerClicks = 0, footerTimer;
@@ -1241,21 +1438,13 @@
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); openAdminLogin(); }
     });
-
     function openAdminLogin() { document.getElementById('admin-login-modal').classList.remove('hidden'); document.getElementById('admin-login-modal').classList.add('flex'); }
     function closeAdminLogin() { document.getElementById('admin-login-modal').classList.add('hidden'); document.getElementById('admin-login-modal').classList.remove('flex'); }
-
     document.getElementById('admin-login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const u = document.getElementById('admin-user').value.trim();
-      const p = document.getElementById('admin-pass').value;
-      if (u === 'admin' && p === 'NTD2027%') {
-        closeAdminLogin();
-        openAdminPanel();
-        showToast('Bienvenido al Panel Admin NTD.');
-      } else {
-        showToast('Credenciales incorrectas.');
-      }
+      if (document.getElementById('admin-user').value.trim() === 'admin' && document.getElementById('admin-pass').value === 'NTD2027%') {
+        closeAdminLogin(); openAdminPanel(); showToast('Bienvenido al Panel Admin NTD.');
+      } else { showToast('Credenciales incorrectas.'); }
     });
 
     function switchAdminTab(name) {
@@ -1279,38 +1468,37 @@
       document.getElementById('adm-phone').value = siteConfig.phone;
       document.getElementById('adm-email').value = siteConfig.email;
       document.getElementById('adm-copyright').value = siteConfig.copyright;
-      document.getElementById('adm-app-title').value = siteConfig.appTitle;
-      document.getElementById('adm-app-subtitle').value = siteConfig.appSubtitle;
       document.getElementById('adm-google-link').value = siteConfig.googlePlayUrl;
       document.getElementById('adm-apple-link').value = siteConfig.appStoreUrl;
 
+      document.getElementById('adm-soc-fb').value = siteConfig.social.facebook || '';
+      document.getElementById('adm-soc-ig').value = siteConfig.social.instagram || '';
+      document.getElementById('adm-soc-tt').value = siteConfig.social.tiktok || '';
+      document.getElementById('adm-soc-yt').value = siteConfig.social.youtube || '';
+      document.getElementById('adm-soc-wa').value = siteConfig.social.whatsapp || '';
+      document.getElementById('adm-loc-address').value = siteConfig.location.address || '';
+      document.getElementById('adm-loc-hours').value = siteConfig.location.hours || '';
+      document.getElementById('adm-loc-map').value = siteConfig.location.mapEmbedUrl || '';
+
       renderAdminStatsAndServices();
       renderAdminEvents();
+      renderAdminCustomPages();
       renderAdminGallery();
       renderAdminResults();
       renderSite();
       document.getElementById('admin-panel').classList.remove('hidden');
     }
-
     function closeAdminPanel() { document.getElementById('admin-panel').classList.add('hidden'); }
 
-    // Tab 1: General & Logo
+    // Logo & General
     async function handleLogoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const data = await compressImage(file, 400, 0.9);
-      await idbPut('media', { key: 'custom_logo', data });
-      siteConfig.hasCustomLogo = true;
-      saveConfig();
-      await renderSite();
-      showToast('Logo actualizado correctamente.');
+      const file = e.target.files[0]; if (!file) return;
+      await idbPut('media', { key: 'custom_logo', data: await compressImage(file, 400, 0.9) });
+      siteConfig.hasCustomLogo = true; saveConfig(); await renderSite(); showToast('Logo actualizado.');
     }
     async function resetCustomLogo() {
       await idbDelete('media', 'custom_logo');
-      siteConfig.hasCustomLogo = false;
-      saveConfig();
-      await renderSite();
-      showToast('Logo restaurado al SVG oficial.');
+      siteConfig.hasCustomLogo = false; saveConfig(); await renderSite(); showToast('Logo restaurado al SVG.');
     }
     function saveGeneralTab() {
       siteConfig.brandShort = document.getElementById('adm-brand-short').value;
@@ -1324,51 +1512,37 @@
       siteConfig.phone = document.getElementById('adm-phone').value;
       siteConfig.email = document.getElementById('adm-email').value;
       siteConfig.copyright = document.getElementById('adm-copyright').value;
-      siteConfig.appTitle = document.getElementById('adm-app-title').value;
-      siteConfig.appSubtitle = document.getElementById('adm-app-subtitle').value;
       siteConfig.googlePlayUrl = document.getElementById('adm-google-link').value;
       siteConfig.appStoreUrl = document.getElementById('adm-apple-link').value;
-      saveConfig();
-      renderSite();
-      showToast('General y Hero actualizados.');
+      saveConfig(); renderSite(); showToast('General guardado.');
     }
 
-    // Tab 2: Stats & Services
+    // Stats & Services
     function renderAdminStatsAndServices() {
-      document.getElementById('adm-stats-editor').innerHTML = siteConfig.stats.map((s, i) => `
+      document.getElementById('adm-stats-editor').innerHTML = siteConfig.stats.slice(0, 3).map((s, i) => `
         <div class="p-3 rounded-xl bg-slatebg border border-slate-200 space-y-2">
           <input type="text" value="${escapeHtml(s.value)}" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-sm font-bold adm-stat-val" data-i="${i}" />
           <input type="text" value="${escapeHtml(s.label)}" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-stat-lbl" data-i="${i}" />
-        </div>
-      `).join('');
-
+        </div>`).join('');
       document.getElementById('adm-services-editor').innerHTML = siteConfig.services.map((srv, i) => `
-        <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3" data-i="${i}">
+        <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
           <div class="grid sm:grid-cols-2 gap-3">
-            <input type="text" value="${escapeHtml(srv.title)}" placeholder="Título" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold adm-srv-title" />
+            <input type="text" value="${escapeHtml(srv.title)}" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold adm-srv-title" />
             <label class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold cursor-pointer">
-              Subir foto para este servicio
+              Subir foto
               <input type="file" accept="image/*" class="hidden" onchange="handleServiceImageUpload(event, ${i})" />
             </label>
           </div>
           <textarea rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-srv-desc">${escapeHtml(srv.desc)}</textarea>
-          <input type="text" value="${escapeHtml(srv.bullets)}" placeholder="Puntos separados por comas" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-srv-bullets" />
-        </div>
-      `).join('');
+          <input type="text" value="${escapeHtml(srv.bullets)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-srv-bullets" />
+        </div>`).join('');
     }
-
-    async function handleServiceImageUpload(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const data = await compressImage(file, 900, 0.8);
-      const key = `service_${siteConfig.services[idx].id}`;
-      await idbPut('media', { key, data });
-      siteConfig.services[idx].imageKey = key;
-      saveConfig();
-      await renderSite();
-      showToast('Imagen del servicio actualizada.');
+    async function handleServiceImageUpload(e, i) {
+      const f = e.target.files[0]; if (!f) return;
+      const key = `service_${siteConfig.services[i].id}`;
+      await idbPut('media', { key, data: await compressImage(f, 900, 0.8) });
+      siteConfig.services[i].imageKey = key; saveConfig(); await renderSite(); showToast('Foto de servicio guardada.');
     }
-
     function saveStatsAndServicesTab() {
       document.querySelectorAll('.adm-stat-val').forEach((el) => { siteConfig.stats[el.dataset.i].value = el.value; });
       document.querySelectorAll('.adm-stat-lbl').forEach((el) => { siteConfig.stats[el.dataset.i].label = el.value; });
@@ -1377,48 +1551,36 @@
         siteConfig.services[i].desc = row.querySelector('.adm-srv-desc').value;
         siteConfig.services[i].bullets = row.querySelector('.adm-srv-bullets').value;
       });
-      saveConfig();
-      renderSite();
-      showToast('Estadísticas y servicios guardados.');
+      saveConfig(); renderSite(); showToast('Contadores y servicios guardados.');
     }
 
-    // Tab 3: Events
+    // Events
     function renderAdminEvents() {
       document.getElementById('adm-events-list').innerHTML = siteConfig.events.map((ev, i) => `
-        <div class="p-3 rounded-xl bg-slatebg border border-slate-200 space-y-2" data-i="${i}">
+        <div class="p-3 rounded-xl bg-slatebg border border-slate-200 space-y-2">
           <div class="grid sm:grid-cols-12 gap-2 items-center">
-            <input type="text" value="${escapeHtml(ev.code)}" placeholder="SV" class="sm:col-span-1 px-2.5 py-2 rounded border border-slate-300 text-xs font-bold uppercase adm-ev-code" />
-            <input type="text" value="${escapeHtml(ev.name)}" placeholder="Nombre" class="sm:col-span-3 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-name" />
-            <input type="text" value="${escapeHtml(ev.date)}" placeholder="Fecha" class="sm:col-span-2 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-date" />
-            <input type="text" value="${escapeHtml(ev.location)}" placeholder="País" class="sm:col-span-2 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-loc" />
-            <input type="text" value="${escapeHtml(ev.status)}" placeholder="Estado" class="sm:col-span-3 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-status" />
+            <input type="text" value="${escapeHtml(ev.code)}" class="sm:col-span-1 px-2.5 py-2 rounded border border-slate-300 text-xs font-bold uppercase adm-ev-code" />
+            <input type="text" value="${escapeHtml(ev.name)}" class="sm:col-span-3 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-name" />
+            <input type="text" value="${escapeHtml(ev.date)}" class="sm:col-span-2 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-date" />
+            <input type="text" value="${escapeHtml(ev.location)}" class="sm:col-span-2 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-loc" />
+            <input type="text" value="${escapeHtml(ev.status)}" class="sm:col-span-3 px-2.5 py-2 rounded border border-slate-300 text-xs adm-ev-status" />
             <button type="button" onclick="deleteAdminEvent(${i})" class="sm:col-span-1 text-racing-red hover:bg-red-100 rounded py-1.5 text-xs font-bold cursor-pointer">✕</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" value="${escapeHtml(ev.distances || '')}" placeholder="Distancias (ej. 5K · 10K · 21K)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-ev-dist" />
+            <input type="text" value="${escapeHtml(ev.distances || '')}" placeholder="Distancias" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded border border-slate-300 text-xs adm-ev-dist" />
             <label class="px-3 py-1.5 rounded bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold cursor-pointer">
-              Subir Banner
-              <input type="file" accept="image/*" class="hidden" onchange="handleEventImageUpload(event, ${i})" />
+              Banner <input type="file" accept="image/*" class="hidden" onchange="handleEventImageUpload(event, ${i})" />
             </label>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-    function addAdminEvent() {
-      siteConfig.events.push({ id: 'ev-' + Date.now(), code: 'SV', name: 'Nuevo Evento', date: 'Por definir', location: 'El Salvador', status: 'Próximamente', distances: '5K · 10K', imageKey: '' });
-      renderAdminEvents();
-    }
+    function addAdminEvent() { siteConfig.events.push({ id: 'ev-' + Date.now(), code: 'SV', name: 'Nuevo Evento', date: 'Por definir', location: 'El Salvador', status: 'Próximamente', distances: '5K · 10K', imageKey: '' }); renderAdminEvents(); }
     function deleteAdminEvent(i) { siteConfig.events.splice(i, 1); renderAdminEvents(); }
-    async function handleEventImageUpload(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const data = await compressImage(file, 1000, 0.8);
-      const key = `event_${siteConfig.events[idx].id}`;
-      await idbPut('media', { key, data });
-      siteConfig.events[idx].imageKey = key;
-      saveConfig();
-      await renderSite();
-      showToast('Banner del evento guardado.');
+    async function handleEventImageUpload(e, i) {
+      const f = e.target.files[0]; if (!f) return;
+      const key = `event_${siteConfig.events[i].id}`;
+      await idbPut('media', { key, data: await compressImage(f, 1000, 0.8) });
+      siteConfig.events[i].imageKey = key; saveConfig(); await renderSite(); showToast('Banner guardado.');
     }
     function saveEventsTab() {
       document.querySelectorAll('#adm-events-list > div').forEach((row, i) => {
@@ -1429,34 +1591,20 @@
         siteConfig.events[i].status = row.querySelector('.adm-ev-status').value;
         siteConfig.events[i].distances = row.querySelector('.adm-ev-dist').value;
       });
-      saveConfig();
-      renderSite();
-      showToast('Eventos guardados en vivo.');
+      saveConfig(); renderSite(); showToast('Eventos guardados.');
     }
 
-    // Tab 4: Gallery
+    // Gallery
     async function handleGalleryUpload(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+      const files = Array.from(e.target.files || []); if (!files.length) return;
       const title = document.getElementById('gal-input-title').value.trim();
       const eventName = document.getElementById('gal-input-event').value.trim();
       for (const file of files) {
-        const data = await compressImage(file, 1200, 0.78);
-        await idbPut('gallery', {
-          id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          title: title || file.name.replace(/\.[^.]+$/, ''),
-          event: eventName || 'New Track Digital',
-          data,
-          createdAt: Date.now()
-        });
+        await idbPut('gallery', { id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title: title || file.name.replace(/\.[^.]+$/, ''), event: eventName || 'New Track Digital', data: await compressImage(file, 1200, 0.78), createdAt: Date.now() });
       }
-      e.target.value = '';
-      document.getElementById('gal-input-title').value = '';
-      await renderGallery();
-      await renderAdminGallery();
-      showToast(`${files.length} foto(s) subida(s) a la galería.`);
+      e.target.value = ''; document.getElementById('gal-input-title').value = '';
+      await renderGallery(); await renderAdminGallery(); showToast(`${files.length} foto(s) subida(s).`);
     }
-
     async function renderAdminGallery() {
       const items = (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('adm-gallery-grid').innerHTML = items.map((it) => `
@@ -1464,96 +1612,92 @@
           <img src="${it.data}" class="w-full h-24 object-cover" />
           <div class="p-2 text-[11px] font-bold truncate text-navy-900">${escapeHtml(it.title)}</div>
           <button type="button" onclick="deleteGalleryItem('${it.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-racing-red text-white text-xs font-bold cursor-pointer">✕</button>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-    async function deleteGalleryItem(id) {
-      await idbDelete('gallery', id);
-      await renderGallery();
-      await renderAdminGallery();
-      showToast('Foto eliminada.');
-    }
+    async function deleteGalleryItem(id) { await idbDelete('gallery', id); await renderGallery(); await renderAdminGallery(); showToast('Foto eliminada.'); }
 
-    // Tab 5: Results (Files in IndexedDB)
+    // Results
     document.getElementById('adm-result-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const file = document.getElementById('res-input-file').files[0];
-      if (!file) return;
-      await idbPut('results', {
-        id: 'res-' + Date.now(),
-        event: document.getElementById('res-input-event').value.trim(),
-        date: document.getElementById('res-input-date').value.trim(),
-        category: document.getElementById('res-input-category').value.trim(),
-        fileName: file.name,
-        mimeType: file.type,
-        size: file.size,
-        blob: file,
-        createdAt: Date.now()
-      });
-      e.target.reset();
-      await renderResults();
-      await renderAdminResults();
-      showToast('Archivo de resultados publicado.');
+      const file = document.getElementById('res-input-file').files[0]; if (!file) return;
+      await idbPut('results', { id: 'res-' + Date.now(), event: document.getElementById('res-input-event').value.trim(), date: document.getElementById('res-input-date').value.trim(), category: document.getElementById('res-input-category').value.trim(), fileName: file.name, mimeType: file.type, size: file.size, blob: file, createdAt: Date.now() });
+      e.target.reset(); await renderResults(); await renderAdminResults(); showToast('Resultado publicado.');
     });
-
     async function renderAdminResults() {
       const items = (await idbGetAll('results')).sort((a, b) => b.createdAt - a.createdAt);
       document.getElementById('adm-results-list').innerHTML = items.map((r) => `
         <div class="p-3 rounded-xl bg-slatebg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-sm font-bold text-navy-900">${escapeHtml(r.event)} — <span class="font-normal text-slate-600">${escapeHtml(r.category)}</span></p>
-            <p class="text-[11px] text-slate-500">${escapeHtml(r.fileName)} · ${formatBytes(r.size || 0)}</p>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="downloadResultFile('${r.id}')" class="px-3 py-1.5 rounded-lg bg-electric-blue text-white text-xs font-bold cursor-pointer">Probar descarga</button>
-            <button type="button" onclick="deleteResultItem('${r.id}')" class="px-3 py-1.5 rounded-lg bg-racing-red text-white text-xs font-bold cursor-pointer">Eliminar</button>
-          </div>
-        </div>
-      `).join('');
+          <div><p class="text-sm font-bold text-navy-900">${escapeHtml(r.event)} — <span class="font-normal text-slate-600">${escapeHtml(r.category)}</span></p><p class="text-[11px] text-slate-500">${escapeHtml(r.fileName)} · ${formatBytes(r.size || 0)}</p></div>
+          <button type="button" onclick="deleteResultItem('${r.id}')" class="px-3 py-1.5 rounded-lg bg-racing-red text-white text-xs font-bold cursor-pointer">Eliminar</button>
+        </div>`).join('');
     }
-    async function deleteResultItem(id) {
-      await idbDelete('results', id);
-      await renderResults();
-      await renderAdminResults();
-      showToast('Resultado eliminado.');
+    async function deleteResultItem(id) { await idbDelete('results', id); await renderResults(); await renderAdminResults(); showToast('Resultado eliminado.'); }
+
+    // Custom Pages
+    function renderAdminCustomPages() {
+      document.getElementById('adm-pages-list').innerHTML = siteConfig.customPages.map((cp, i) => `
+        <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(cp.title)}" placeholder="Título de la pestaña" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold adm-cp-title" />
+            <label class="px-3 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold cursor-pointer">Imagen <input type="file" accept="image/*" class="hidden" onchange="handleCustomPageImage(event, ${i})" /></label>
+            <button type="button" onclick="deleteCustomPage(${i})" class="px-3 py-2 rounded-lg bg-racing-red text-white text-xs font-bold cursor-pointer">✕</button>
+          </div>
+          <textarea rows="3" placeholder="Deja vacío para mostrar PRÓXIMAMENTE..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs adm-cp-content">${escapeHtml(cp.content || '')}</textarea>
+        </div>`).join('') || '<p class="text-xs text-slate-500">Aún no has creado pestañas personalizadas.</p>';
+    }
+    function addAdminCustomPage() { siteConfig.customPages.push({ id: 'custom-' + Date.now(), title: 'Nueva Sección', content: '', imageKey: '' }); renderAdminCustomPages(); }
+    function deleteCustomPage(i) { siteConfig.customPages.splice(i, 1); renderAdminCustomPages(); }
+    async function handleCustomPageImage(e, i) {
+      const f = e.target.files[0]; if (!f) return;
+      const key = `cpage_${siteConfig.customPages[i].id}`;
+      await idbPut('media', { key, data: await compressImage(f, 1000, 0.8) });
+      siteConfig.customPages[i].imageKey = key; saveConfig(); await renderSite(); showToast('Imagen de página guardada.');
+    }
+    function saveCustomPagesTab() {
+      document.querySelectorAll('#adm-pages-list > div').forEach((row, i) => {
+        if (!siteConfig.customPages[i]) return;
+        siteConfig.customPages[i].title = row.querySelector('.adm-cp-title').value;
+        siteConfig.customPages[i].content = row.querySelector('.adm-cp-content').value;
+      });
+      saveConfig(); renderSite(); showToast('Páginas personalizadas guardadas.');
     }
 
-    // Tab 6: Backup
+    // Social & Map
+    function saveSocialAndMapTab() {
+      siteConfig.social.facebook = document.getElementById('adm-soc-fb').value.trim();
+      siteConfig.social.instagram = document.getElementById('adm-soc-ig').value.trim();
+      siteConfig.social.tiktok = document.getElementById('adm-soc-tt').value.trim();
+      siteConfig.social.youtube = document.getElementById('adm-soc-yt').value.trim();
+      siteConfig.social.whatsapp = document.getElementById('adm-soc-wa').value.trim();
+      siteConfig.location.address = document.getElementById('adm-loc-address').value.trim();
+      siteConfig.location.hours = document.getElementById('adm-loc-hours').value.trim();
+      siteConfig.location.mapEmbedUrl = document.getElementById('adm-loc-map').value.trim();
+      saveConfig(); renderSite(); showToast('Redes sociales y mapa actualizados.');
+    }
+
+    // Backup
     function exportConfigJSON() {
       const blob = new Blob([JSON.stringify(siteConfig, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'ntd-respaldo-config.json';
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ntd-respaldo-config.json'; a.click();
       showToast('Respaldo JSON descargado.');
     }
     function importConfigJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          siteConfig = { ...DEFAULT_CONFIG, ...JSON.parse(ev.target.result) };
-          saveConfig();
-          openAdminPanel();
-          showToast('Respaldo importado correctamente.');
-        } catch {
-          showToast('Archivo JSON inválido.');
-        }
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try { siteConfig = { ...DEFAULT_CONFIG, ...JSON.parse(ev.target.result) }; saveConfig(); openAdminPanel(); showToast('Respaldo importado.'); }
+        catch { showToast('Archivo JSON inválido.'); }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
-    function resetToDefaults() {
-      siteConfig = structuredClone(DEFAULT_CONFIG);
-      saveConfig();
-      openAdminPanel();
-      showToast('Valores de fábrica restaurados.');
-    }
+    function resetToDefaults() { siteConfig = structuredClone(DEFAULT_CONFIG); saveConfig(); openAdminPanel(); showToast('Valores restaurados.'); }
 
     // Boot
     window.addEventListener('DOMContentLoaded', async () => {
-      try { await openDB(); } catch (err) { console.warn('IndexedDB no disponible:', err); }
+      try { await openDB(); } catch (err) { console.warn('IndexedDB:', err); }
       await renderSite();
+      const hash = location.hash.replace('#', '');
+      if (hash) navigateTo(hash);
     });
   </script>
 </body>
