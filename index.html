@@ -13,14 +13,12 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PDF.js para leer resultados PDF en vivo sin descargar -->
+  <!-- PDF.js para leer PDFs en vivo sin descargar -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-  </script>
-  <script>
     tailwind.config = {
       theme: {
         extend: {
@@ -177,7 +175,7 @@
           </div>
         </a>
 
-        <!-- Desktop Navigation (Rendered dynamically with custom pages) -->
+        <!-- Desktop Navigation -->
         <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-semibold text-slate-300"></nav>
 
         <!-- Language Selector + CTA + Mobile Toggle -->
@@ -201,7 +199,7 @@
         </div>
       </div>
 
-      <!-- Mobile Menu (Rendered dynamically) -->
+      <!-- Mobile Menu -->
       <div id="mobile-menu" class="hidden lg:hidden pb-4 border-t border-white/10 mt-2 pt-3 space-y-1.5"></div>
     </div>
   </header>
@@ -321,7 +319,7 @@
         </div>
       </div>
 
-      <!-- Mini Preview Galería de Eventos -->
+      <!-- Mini Preview Galería en Inicio -->
       <div class="py-16 bg-white border-t border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
@@ -329,21 +327,13 @@
               <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-electric-blue" data-i18n="galleryEyebrow">Cobertura Visual</span>
               <h2 class="font-display text-4xl font-extrabold uppercase text-navy-900 mt-1" data-i18n="galleryTitle">Galería de Eventos</h2>
             </div>
-            <button onclick="navigateTo('galeria')" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red cursor-pointer" data-i18n="fullGallery">Ver galería completa →</button>
+            <button onclick="navigateTo('galeria')" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red cursor-pointer" data-i18n="exploreLink">Explorar →</button>
           </div>
-          <div id="home-gallery-preview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-          <div id="home-gallery-empty" class="hidden rounded-3xl bg-navy-900 text-white p-10 text-center shadow-xl border border-white/10 relative overflow-hidden">
-            <div class="track-lines"></div>
-            <div class="relative z-10 space-y-3">
-              <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase" data-i18n="comingSoon">Próximamente</span>
-              <h3 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight" data-i18n="galleryEmptyTitle">Álbum en Preparación</h3>
-              <p class="text-slate-300 text-sm max-w-md mx-auto" data-i18n="galleryEmptyDesc">Estamos preparando el álbum de nuestras próximas competencias. ¡Vuelve pronto para revivir cada kilómetro!</p>
-            </div>
-          </div>
+          <div id="home-gallery-preview" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
       </div>
 
-      <!-- Mini Preview Centro de Resultados -->
+      <!-- Mini Preview Resultados en Inicio -->
       <div class="py-16 bg-slatebg border-t border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
@@ -351,17 +341,9 @@
               <span class="text-xs font-heading font-bold tracking-[0.2em] uppercase text-racing-red" data-i18n="resultsEyebrow">Descarga Directa</span>
               <h2 class="font-display text-4xl font-extrabold uppercase text-navy-900 mt-1" data-i18n="resultsTitle">Centro de Resultados</h2>
             </div>
-            <button onclick="navigateTo('resultados')" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red cursor-pointer" data-i18n="fullResults">Ver todos los resultados →</button>
+            <button onclick="navigateTo('resultados')" class="text-xs font-heading font-bold uppercase tracking-wider text-electric-blue hover:text-racing-red cursor-pointer" data-i18n="resultsLink">Ver resultados →</button>
           </div>
           <div id="home-results-preview" class="grid gap-4"></div>
-          <div id="home-results-empty" class="hidden rounded-3xl bg-navy-900 text-white p-10 text-center shadow-xl border border-white/10 relative overflow-hidden">
-            <div class="track-lines"></div>
-            <div class="relative z-10 space-y-3">
-              <span class="inline-block px-4 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-xs tracking-[0.2em] uppercase" data-i18n="comingSoon">Próximamente</span>
-              <h3 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight" data-i18n="resultsEmptyTitle">Resultados Oficiales</h3>
-              <p class="text-slate-300 text-sm max-w-md mx-auto" data-i18n="resultsEmptyDesc">Los tiempos y archivos descargables de las próximas carreras se publicarán aquí al finalizar cada evento.</p>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -417,27 +399,23 @@
         </div>
       </div>
 
-      <!-- ==================== BLOQUE: UBÍCANOS EN + MAPA (SOLO EN INICIO) ==================== -->
-      <div id="ubicanos-footer-strip" class="hero-track-bg py-14 text-white border-t border-white/10">
+      <!-- UBÍCANOS EN + MAPA (SOLO EN INICIO) -->
+      <div id="ubicanos-home-strip" class="hero-track-bg py-14 text-white border-t border-white/10">
         <div class="track-lines"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div class="grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-5 space-y-3 text-center lg:text-left">
               <span class="text-[10px] font-heading font-bold tracking-[0.22em] uppercase text-racing-red" data-i18n="findUsTitle">Ubícanos en</span>
-              <h2 id="loc-address-footer" class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">Santa Ana, El Salvador</h2>
-              <p id="loc-hours-footer" class="text-sm text-slate-300">Lunes a Viernes: 8:00 AM - 5:00 PM</p>
-              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-300 pt-1">
-                <span id="contact-email-display">contacto@newtrackdigital.com</span>
-                <span>·</span>
-                <span id="contact-phone-display">+503 7000 0000</span>
-              </div>
-              <div class="pt-3 flex flex-wrap justify-center lg:justify-start gap-2" id="app-buttons-footer">
-                <a id="app-google-link" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">Google Play</a>
-                <a id="app-apple-link" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold">App Store</a>
+              <h2 id="loc-address-home" class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">Santa Ana, El Salvador</h2>
+              <p id="loc-hours-home" class="text-sm text-slate-300">Lunes a Viernes: 8:00 AM - 5:00 PM</p>
+              <div class="pt-2">
+                <button onclick="navigateTo('ubicanos')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs uppercase tracking-wider shadow-red-glow cursor-pointer transition-all" data-i18n="navFindUs">
+                  Ubícanos
+                </button>
               </div>
             </div>
             <div class="lg:col-span-7 rounded-2xl overflow-hidden shadow-2xl border border-white/15 h-56 sm:h-64 bg-navy-800">
-              <iframe id="map-iframe-footer" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Ubicación New Track Digital"></iframe>
+              <iframe id="map-iframe-home" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Ubicación New Track Digital"></iframe>
             </div>
           </div>
         </div>
@@ -572,7 +550,7 @@
 
         <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-        <!-- PRÓXIMAMENTE Card (shown when empty) -->
+        <!-- PRÓXIMAMENTE Card -->
         <div id="gallery-empty" class="hidden max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
           <div class="track-lines"></div>
           <div class="relative z-10 space-y-4">
@@ -603,7 +581,7 @@
 
         <div id="results-list" class="grid gap-4"></div>
 
-        <!-- PRÓXIMAMENTE Card (shown when empty) -->
+        <!-- PRÓXIMAMENTE Card -->
         <div id="results-empty" class="hidden max-w-2xl mx-auto text-center py-16 px-8 rounded-3xl bg-navy-900 text-white shadow-2xl border border-white/10 relative overflow-hidden">
           <div class="track-lines"></div>
           <div class="relative z-10 space-y-4">
@@ -735,91 +713,72 @@
 
   </main>
 
-  <!-- ==================== FOOTER GLOBAL ==================== -->
-  <footer class="bg-white border-t border-slate-200 py-10">
+  <!-- ==================== FOOTER GLOBAL (DIRECCIÓN, CONTACTO Y REDES) ==================== -->
+  <footer class="bg-navy-900 text-white border-t border-white/10 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-      <div class="grid sm:grid-cols-3 gap-6 text-center sm:text-left pb-6 border-b border-slate-200">
+      <div class="grid sm:grid-cols-3 gap-6 text-center sm:text-left border-b border-white/10 pb-6">
         <div>
-          <h4 class="font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-racing-red mb-1.5" data-i18n="addressLabel">Dirección</h4>
-          <p id="footer-address-display" class="text-sm font-semibold text-navy-900">Santa Ana, El Salvador</p>
-          <p id="footer-hours-display" class="text-xs text-slate-500 mt-1">Lunes a Viernes: 8:00 AM - 5:00 PM | Sábados: 8:00 AM - 12:00 PM</p>
+          <span class="text-[10px] font-heading font-bold uppercase tracking-[0.2em] text-racing-red" data-i18n="addressLabel">Dirección</span>
+          <p id="footer-address" class="text-sm font-semibold text-white mt-1">Santa Ana, El Salvador</p>
         </div>
         <div>
-          <h4 class="font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-racing-red mb-1.5" data-i18n="contactLink">Contacto</h4>
-          <p id="footer-email-display" class="text-sm font-semibold text-navy-900">contacto@newtrackdigital.com</p>
-          <p id="footer-phone-display" class="text-sm text-slate-600 mt-0.5">+503 7000 0000</p>
+          <span class="text-[10px] font-heading font-bold uppercase tracking-[0.2em] text-racing-red" data-i18n="contactLink">Contacto</span>
+          <p id="contact-email-display" class="text-sm text-slate-300 mt-1">contacto@newtrackdigital.com</p>
+          <p id="contact-phone-display" class="text-sm font-semibold text-white">+503 7000 0000</p>
         </div>
-        <div class="flex flex-col items-center sm:items-end">
-          <h4 class="font-heading text-xs font-extrabold uppercase tracking-[0.18em] text-racing-red mb-2" data-i18n="followUs">Síguenos en redes</h4>
-          <div id="social-links-footer" class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5"></div>
+        <div class="sm:text-right">
+          <span class="text-[10px] font-heading font-bold uppercase tracking-[0.2em] text-racing-red block mb-2" data-i18n="followUs">Síguenos en redes</span>
+          <div id="social-links-footer" class="flex flex-wrap items-center justify-center sm:justify-end gap-2"></div>
         </div>
       </div>
-      <div class="text-center space-y-3">
-        <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-slate-600 font-medium">
-          <a href="#ubicanos" onclick="event.preventDefault(); navigateTo('ubicanos')" class="hover:text-navy-900 transition-colors" data-i18n="navFindUs">Ubícanos</a>
-          <span class="text-slate-300">·</span>
-          <a href="#app" onclick="event.preventDefault(); navigateTo('app')" class="hover:text-navy-900 transition-colors" data-i18n="navApp">Descarga la app</a>
-          <span class="text-slate-300">·</span>
-          <a href="#" onclick="event.preventDefault(); openQuoteModal();" class="hover:text-navy-900 transition-colors" data-i18n="contactLink">Contacto</a>
-          <span class="text-slate-300">·</span>
-          <a href="#" onclick="event.preventDefault(); showToast('Política de privacidad — New Track Digital.');" class="hover:text-navy-900 transition-colors" data-i18n="privacyLink">Política de privacidad</a>
-          <span class="text-slate-300">·</span>
-          <a href="#" onclick="event.preventDefault(); showToast('Términos y condiciones — New Track Digital.');" class="hover:text-navy-900 transition-colors" data-i18n="termsLink">Términos y condiciones</a>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="flex flex-wrap items-center justify-center gap-4 font-medium">
+          <a href="#ubicanos" onclick="event.preventDefault(); navigateTo('ubicanos')" class="hover:text-white transition-colors" data-i18n="navFindUs">Ubícanos</a>
+          <span class="text-white/20">·</span>
+          <a href="#app" onclick="event.preventDefault(); navigateTo('app')" class="hover:text-white transition-colors" data-i18n="navApp">Descarga la app</a>
+          <span class="text-white/20">·</span>
+          <a href="#privacidad" onclick="event.preventDefault(); showToast('Política de privacidad próximamente.')" class="hover:text-white transition-colors" data-i18n="privacyLink">Política de privacidad</a>
+          <span class="text-white/20">·</span>
+          <a href="#terminos" onclick="event.preventDefault(); showToast('Términos y condiciones próximamente.')" class="hover:text-white transition-colors" data-i18n="termsLink">Términos y condiciones</a>
         </div>
-        <!-- Triple-click aquí abre el Panel de Control oculto -->
-        <p id="footer-copyright" class="text-sm text-slate-500 select-none cursor-default">
-          © 2027 New Track Digital
-        </p>
+        <p id="footer-copyright" class="text-slate-400 cursor-pointer select-none" title="New Track Digital">© 2027 New Track Digital</p>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== LIGHTBOX DE GALERÍA ==================== -->
-  <div id="lightbox" class="fixed inset-0 z-[130] hidden items-center justify-center bg-navy-950/95 p-4 backdrop-blur-md">
-    <button onclick="closeLightbox()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-racing-red text-white text-2xl flex items-center justify-center cursor-pointer">&times;</button>
+  <!-- ==================== LIGHTBOX MODAL (GALERÍA) ==================== -->
+  <div id="lightbox" class="fixed inset-0 z-[170] hidden items-center justify-center bg-navy-950/95 backdrop-blur-sm p-4">
+    <button onclick="closeLightbox()" type="button" class="absolute top-4 right-4 px-4 py-2 rounded-lg bg-white/10 hover:bg-racing-red text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Cerrar ✕</button>
     <div class="max-w-4xl w-full text-center space-y-3">
-      <img id="lightbox-img" src="" alt="Foto ampliada" class="max-h-[78vh] mx-auto rounded-xl shadow-2xl object-contain" />
-      <div class="text-white">
-        <h4 id="lightbox-title" class="font-heading font-bold text-lg"></h4>
-        <p id="lightbox-event" class="text-xs text-slate-300 uppercase tracking-wider"></p>
+      <img id="lightbox-img" src="" alt="Foto ampliada" class="max-h-[80vh] mx-auto rounded-2xl shadow-2xl object-contain" />
+      <div>
+        <h4 id="lightbox-title" class="font-display text-2xl font-extrabold uppercase text-white"></h4>
+        <p id="lightbox-event" class="text-xs text-slate-300 uppercase tracking-widest"></p>
       </div>
     </div>
   </div>
 
-  <!-- ==================== VISOR DE RESULTADOS PDF ==================== -->
-  <div id="result-viewer-modal" class="fixed inset-0 z-[135] hidden items-center justify-center bg-navy-950/90 p-3 sm:p-6 backdrop-blur-md">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200">
-      <div id="rv-header" class="bg-navy-900 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-4 min-w-0">
-          <img id="rv-cover" src="" alt="Portada" class="hidden w-14 h-14 rounded-xl object-cover border border-white/20 flex-shrink-0" />
-          <div class="min-w-0">
-            <span id="rv-category" class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-racing-red text-white mb-1"></span>
-            <h3 id="rv-title" class="font-display text-2xl sm:text-3xl font-extrabold uppercase truncate"></h3>
-            <p id="rv-meta" class="text-xs text-slate-300 truncate"></p>
-          </div>
+  <!-- ==================== MODAL VISOR DE TIEMPOS (PDF / CSV / TXT) ==================== -->
+  <div id="results-viewer-modal" class="fixed inset-0 z-[160] hidden items-center justify-center bg-navy-950/90 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="bg-navy-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="rv-category" class="text-[10px] font-bold uppercase tracking-[0.2em] text-racing-red">Resultados Oficiales</span>
+          <h3 id="rv-title" class="font-display text-2xl font-extrabold uppercase leading-none">Evento</h3>
         </div>
-        <button type="button" onclick="closeResultViewer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-racing-red text-white text-2xl flex items-center justify-center flex-shrink-0 cursor-pointer">&times;</button>
-      </div>
-
-      <div class="bg-slate-100 border-b border-slate-200 px-5 sm:px-7 py-3 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-        <input id="rv-search" type="search" oninput="filterResultViewerRows(this.value)" placeholder="Buscar por nombre, dorsal o tiempo (ej. 00:42:18)..." class="w-full sm:w-96 px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
         <div class="flex items-center gap-2">
-          <button type="button" id="rv-download-btn" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Descargar PDF</button>
+          <button id="rv-download-btn" type="button" class="px-3.5 py-2 rounded-lg bg-electric-blue hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Descargar</button>
+          <button onclick="closeResultsViewer()" type="button" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-racing-red text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Cerrar ✕</button>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6 bg-slatebg">
-        <div id="rv-loading" class="hidden text-center py-10 text-sm font-semibold text-slate-600">Leyendo archivo PDF...</div>
-        <div id="rv-parsed-wrap" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-heading text-xs font-extrabold uppercase tracking-wider text-navy-900">Nombres y Tiempos Detectados</h4>
-            <span id="rv-count" class="text-xs font-semibold text-slate-500"></span>
-          </div>
-          <div id="rv-rows" class="space-y-2"></div>
-        </div>
-        <div id="rv-pdf-embed-wrap" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-white shadow">
-          <iframe id="rv-pdf-iframe" class="w-full h-[55vh] border-0" title="Vista previa PDF"></iframe>
-        </div>
+      <div class="p-4 bg-slatebg border-b border-slate-200">
+        <input id="rv-search-input" type="search" placeholder="Buscar por nombre, dorsal o tiempo..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue" />
+      </div>
+
+      <div id="rv-body" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white">
+        <p class="text-sm text-slate-500 text-center py-8">Cargando resultados...</p>
       </div>
     </div>
   </div>
@@ -1007,26 +966,17 @@
         <!-- TAB 5: RESULTADOS -->
         <div id="tab-results" class="admin-tab-content hidden space-y-5">
           <form id="adm-result-form" class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados</h4>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Archivo de Resultados (Local)</h4>
             <div class="grid sm:grid-cols-3 gap-3">
               <input id="res-input-event" type="text" required placeholder="Nombre del Evento" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <input id="res-input-date" type="text" required placeholder="Fecha" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia (ej. 7K, 12K)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3 items-center">
-              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">
-                Archivo de resultados (PDF, CSV, TXT, etc.)
-                <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
-              </label>
-              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">
-                Portada del resultado (opcional)
-                <input id="res-input-cover" type="file" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-electric-blue file:text-white cursor-pointer" />
-              </label>
+              <input id="res-input-category" type="text" required placeholder="Categoría / Distancia" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
             </div>
             <div class="flex flex-wrap items-center gap-3">
+              <input id="res-input-file" type="file" required accept=".pdf,.csv,.xls,.xlsx,.doc,.docx,.txt,image/*" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white cursor-pointer" />
               <button type="submit" class="px-5 py-2.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Publicar Resultado</button>
             </div>
-            <p class="text-[11px] text-slate-500">Si subes un PDF, los corredores podrán verlo directamente en la página y buscarse por nombre, dorsal o tiempo. Si no hay archivos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
+            <p class="text-[11px] text-slate-500">Nota: Para que todos los celulares y PCs vean los resultados en GitHub Pages, agrégalos en <code>PUBLIC_RESULTS</code> dentro de <code>index.html</code>.</p>
           </form>
           <div id="adm-results-list" class="space-y-2.5"></div>
         </div>
@@ -1073,42 +1023,98 @@
 
         <!-- TAB 8: RESPALDO -->
         <div id="tab-backup" class="admin-tab-content hidden space-y-5">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div class="p-5 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-              <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Exportar Respaldo (JSON)</h4>
-              <p class="text-xs text-slate-600">Descarga toda la configuración de textos, eventos, redes y páginas.</p>
-              <button type="button" onclick="exportConfigJSON()" class="px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold uppercase cursor-pointer">Descargar JSON</button>
-            </div>
-            <div class="p-5 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-              <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Importar Respaldo (JSON)</h4>
-              <p class="text-xs text-slate-600">Carga un archivo de respaldo previamente exportado.</p>
-              <label class="inline-block px-4 py-2.5 rounded-lg bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold uppercase cursor-pointer">
-                Seleccionar JSON
-                <input type="file" accept=".json" class="hidden" onchange="importConfigJSON(event)" />
+          <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Respaldo y Restauración de Configuración</h4>
+            <p class="text-xs text-slate-600">Exporta tus textos, eventos, servicios, redes y mapa en un archivo JSON o restaura un respaldo previo.</p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="exportConfigJSON()" class="px-4 py-2.5 rounded-lg bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Exportar JSON</button>
+              <label class="px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-electric-blue text-white text-xs font-bold uppercase tracking-wider cursor-pointer">
+                Importar JSON
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importConfigJSON(event)" />
               </label>
+              <button type="button" onclick="resetToDefaults()" class="px-4 py-2.5 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Restaurar Valores por Defecto</button>
             </div>
-          </div>
-          <div class="p-5 rounded-xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="font-heading text-sm font-extrabold uppercase text-racing-red">Restaurar Valores de Fábrica</h4>
-              <p class="text-xs text-red-700">Reinicia textos, contadores, eventos, redes y páginas.</p>
-            </div>
-            <button type="button" onclick="resetToDefaults()" class="px-4 py-2 rounded-lg bg-racing-red hover:bg-racing-crimson text-white text-xs font-bold uppercase cursor-pointer">Restaurar Todo</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    const STORAGE_KEY = 'ntd_site_config_v3';
-    const LANG_KEY = 'ntd_lang_v1';
-    const DB_NAME = 'NTD_MediaDB';
-    const DB_VERSION = 1;
+    const DB_NAME = 'ntd_site_db';
+    const DB_VERSION = 2;
+    const STORAGE_KEY = 'ntd_site_config_v1';
+    const LANG_KEY = 'ntd_site_lang_v1';
     let db = null;
     let currentPage = 'inicio';
     let currentLang = localStorage.getItem(LANG_KEY) || 'es';
+
+    // Lista de resultados públicos alojados en GitHub o con datos directos.
+    const PUBLIC_RESULTS = [
+      {
+        id: 'pub-suchitoto-2026-7k',
+        event: 'Suchitoto Trail Race 2026',
+        date: '28 JUN 2026',
+        category: '7K · Clasificación Oficial',
+        fileName: 'suchitoto-trail-race-2026-7k.pdf',
+        coverData: '',
+        mimeType: 'application/json',
+        size: 0,
+        isPublic: true,
+        createdAt: 1766080000000,
+        rows: [
+          { pos: 1, dorsal: '30', nombre: 'JIMMY JOSE LOPEZ', tiempo: '00:47:12' },
+          { pos: 2, dorsal: '32', nombre: 'FABIO PORTILLO', tiempo: '00:47:25' },
+          { pos: 3, dorsal: '507', nombre: 'RYAN GERSTENZANG', tiempo: '00:48:44' },
+          { pos: 4, dorsal: '4', nombre: 'RAQUEL ALEJANDRA LEIVA', tiempo: '00:48:55' },
+          { pos: 5, dorsal: '58', nombre: 'DOUGLAS COLON', tiempo: '00:48:49' },
+          { pos: 6, dorsal: '29', nombre: 'SHUTO ARAKAWA', tiempo: '00:49:17' },
+          { pos: 7, dorsal: '31', nombre: 'ALAN JOSHUA UMAÑA', tiempo: '00:49:23' },
+          { pos: 8, dorsal: '10', nombre: 'LAURA RODRIGUEZ', tiempo: '00:49:31' },
+          { pos: 9, dorsal: '32', nombre: 'FABIO PORTILLO', tiempo: '01:00:13' },
+          { pos: 10, dorsal: '50', nombre: 'CARLOS FELIPE SILVA', tiempo: '01:02:55' },
+          { pos: 11, dorsal: '21', nombre: 'CAROLINA GARCIA', tiempo: '01:04:32' },
+          { pos: 12, dorsal: '57', nombre: 'OSMANY CALDERON', tiempo: '01:07:55' },
+          { pos: 13, dorsal: '7', nombre: 'JASMIN MAYBRI AGUILAR', tiempo: '01:12:15' },
+          { pos: 14, dorsal: '5', nombre: 'MONICA MORAN', tiempo: '01:13:54' },
+          { pos: 15, dorsal: '9', nombre: 'JAYLIN ESPINOZA SANTOS', tiempo: '01:14:07' },
+          { pos: 16, dorsal: '40', nombre: 'BENJAMIN CARDONA RODRIGUEZ', tiempo: '01:14:09' },
+          { pos: 17, dorsal: '508', nombre: 'ISAAC GERSTENZANG', tiempo: '01:14:23' },
+          { pos: 18, dorsal: '509', nombre: 'MAYA GERSTENZANG', tiempo: '01:14:24' },
+          { pos: 19, dorsal: '54', nombre: 'WALTER ISAIAS', tiempo: '01:17:44' },
+          { pos: 20, dorsal: '44', nombre: 'NELSON ALEJANDRO', tiempo: '01:18:36' },
+          { pos: 21, dorsal: '38', nombre: 'GUILLERMO REYES', tiempo: '01:18:56' },
+          { pos: 22, dorsal: '13', nombre: 'GABRIELA RODRIGUEZ', tiempo: '01:19:07' },
+          { pos: 23, dorsal: '8', nombre: 'INGRID ANTONIA ROMERO', tiempo: '01:23:05' },
+          { pos: 24, dorsal: '34', nombre: 'REYNALDO REINA', tiempo: '01:23:47' },
+          { pos: 25, dorsal: '11', nombre: 'SONIA LISSETH MERINO', tiempo: '01:24:11' },
+          { pos: 26, dorsal: '28', nombre: 'KAREN AREVALO', tiempo: '01:25:35' },
+          { pos: 27, dorsal: '56', nombre: 'JOSE BENJAMIN ALFARO', tiempo: '01:28:08' },
+          { pos: 28, dorsal: '45', nombre: 'GERARDO SION', tiempo: '01:31:26' },
+          { pos: 29, dorsal: '15', nombre: 'CLAUDIA CRISTALES', tiempo: '01:35:54' },
+          { pos: 30, dorsal: '42', nombre: 'RONAL CHICA VENTURA', tiempo: '01:36:00' },
+          { pos: 31, dorsal: '41', nombre: 'MARCO HERNANDEZ ORELLANA', tiempo: '01:40:52' },
+          { pos: 32, dorsal: '49', nombre: 'FERNANDO DELGADO', tiempo: '02:00:56' },
+          { pos: 33, dorsal: '19', nombre: 'JACQUELINE MARLENE DE DELGADO', tiempo: '02:00:57' },
+          { pos: 34, dorsal: '14', nombre: 'KELLY VENTURA', tiempo: '02:11:01' },
+          { pos: 35, dorsal: '12', nombre: 'TATIANA ROSALES LEMUS', tiempo: '02:12:41' },
+          { pos: 36, dorsal: '47', nombre: 'JOSE CARLOS MELARA', tiempo: '02:12:44' },
+          { pos: 37, dorsal: '20', nombre: 'LISSETTE REINA', tiempo: '02:14:00' },
+          { pos: 38, dorsal: '6', nombre: 'ALMA VASQUEZ', tiempo: '02:14:08' },
+          { pos: 39, dorsal: '27', nombre: 'BRISEYDA MEJIA REYES', tiempo: '02:15:40' },
+          { pos: 40, dorsal: '48', nombre: 'AMADOR AVILA', tiempo: '02:15:58' },
+          { pos: 41, dorsal: '16', nombre: 'JENNIFER GONZALEZ REYES', tiempo: '02:16:36' },
+          { pos: 42, dorsal: '18', nombre: 'WENDY SOSA', tiempo: '02:20:30' },
+          { pos: 43, dorsal: '22', nombre: 'CELINA FERNANDEZ', tiempo: '02:21:08' },
+          { pos: 44, dorsal: '52', nombre: 'PASCAL LEBAILLY', tiempo: '02:21:09' },
+          { pos: 45, dorsal: '51', nombre: 'JOAQUIN RODEZNO', tiempo: '02:21:10' },
+          { pos: 46, dorsal: '33', nombre: 'CESAR ANTONIO PALACIOS', tiempo: '02:44:22' },
+          { pos: 47, dorsal: '36', nombre: 'VLADIMIR ACOSTA MIRA', tiempo: '03:15:01' },
+          { pos: 48, dorsal: '2', nombre: 'GUADALUPE DOMINGUEZ LOZANO', tiempo: '03:31:06' },
+          { pos: 49, dorsal: '3', nombre: 'GRACE AGUIAR', tiempo: '03:32:33' }
+        ]
+      }
+    ];
 
     const TRANSLATIONS = {
       es: {
@@ -1136,8 +1142,6 @@
         calendarEyebrow: 'Calendario Oficial',
         upcomingEvents: 'Próximos Eventos',
         fullCalendar: 'Ver calendario completo →',
-        fullGallery: 'Ver galería completa →',
-        fullResults: 'Ver todos los resultados →',
         eventContactCta: '¿Quieres tu carrera aquí? Contáctanos →',
         appBadge: 'App Oficial NTD',
         appHomeTitle: 'Descarga la App de New Track Digital',
@@ -1198,7 +1202,8 @@
         formRunners: 'Corredores',
         formServices: 'Servicios Requeridos',
         formSubmit: 'Enviar Solicitud por WhatsApp',
-        downloadBtn: 'Descargar'
+        downloadBtn: 'Descargar',
+        viewResultsBtn: 'Ver Resultados ↗'
       },
       en: {
         navInicio: 'Home',
@@ -1225,8 +1230,6 @@
         calendarEyebrow: 'Official Calendar',
         upcomingEvents: 'Upcoming Events',
         fullCalendar: 'View full calendar →',
-        fullGallery: 'View full gallery →',
-        fullResults: 'View all results →',
         eventContactCta: 'Want your race here? Contact us →',
         appBadge: 'Official NTD App',
         appHomeTitle: 'Download the New Track Digital App',
@@ -1287,7 +1290,8 @@
         formRunners: 'Runners',
         formServices: 'Required Services',
         formSubmit: 'Send Request via WhatsApp',
-        downloadBtn: 'Download'
+        downloadBtn: 'Download',
+        viewResultsBtn: 'View Results ↗'
       },
       pt: {
         navInicio: 'Início',
@@ -1314,8 +1318,6 @@
         calendarEyebrow: 'Calendário Oficial',
         upcomingEvents: 'Próximos Eventos',
         fullCalendar: 'Ver calendário completo →',
-        fullGallery: 'Ver galeria completa →',
-        fullResults: 'Ver todos os resultados →',
         eventContactCta: 'Quer sua prova aqui? Fale conosco →',
         appBadge: 'App Oficial NTD',
         appHomeTitle: 'Baixe o App da New Track Digital',
@@ -1376,7 +1378,8 @@
         formRunners: 'Atletas',
         formServices: 'Serviços',
         formSubmit: 'Enviar pelo WhatsApp',
-        downloadBtn: 'Baixar'
+        downloadBtn: 'Baixar',
+        viewResultsBtn: 'Ver Resultados ↗'
       },
       fr: {
         navInicio: 'Accueil',
@@ -1403,8 +1406,6 @@
         calendarEyebrow: 'Calendrier Officiel',
         upcomingEvents: 'Prochains Événements',
         fullCalendar: 'Voir le calendrier complet →',
-        fullGallery: 'Voir la galerie complète →',
-        fullResults: 'Voir tous les résultats →',
         eventContactCta: 'Votre course ici ? Contactez-nous →',
         appBadge: 'App Officielle NTD',
         appHomeTitle: "Téléchargez l'App New Track Digital",
@@ -1465,7 +1466,8 @@
         formRunners: 'Coureurs',
         formServices: 'Services',
         formSubmit: 'Envoyer via WhatsApp',
-        downloadBtn: 'Télécharger'
+        downloadBtn: 'Télécharger',
+        viewResultsBtn: 'Voir Résultats ↗'
       }
     };
 
@@ -1697,13 +1699,8 @@
       target.classList.add('active-page');
       renderNavMenus();
       toggleMobileMenu(false);
-      if (pageId === 'resultados') {
-        const searchEl = document.getElementById('results-search');
-        renderResults(searchEl ? searchEl.value : '');
-      }
-      if (pageId === 'galeria') {
-        renderGallery();
-      }
+      if (pageId === 'resultados') renderResults(document.getElementById('results-search').value || '');
+      if (pageId === 'galeria') renderGallery();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (history.replaceState) history.replaceState(null, '', `#${pageId}`);
     }
@@ -1744,8 +1741,8 @@
       const html = defs
         .filter((d) => s[d.key] && s[d.key].trim() !== '')
         .map((d) => `
-          <a href="${escapeHtml(s[d.key])}" target="_blank" rel="noopener" aria-label="${d.label}" title="${d.label}" class="${d.bg} text-white w-10 h-10 rounded-xl flex items-center justify-center shadow hover:scale-110 transition-transform">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d.svg}</svg>
+          <a href="${escapeHtml(s[d.key])}" target="_blank" rel="noopener" aria-label="${d.label}" title="${d.label}" class="${d.bg} text-white w-9 h-9 rounded-xl flex items-center justify-center shadow hover:scale-110 transition-transform">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d.svg}</svg>
           </a>
         `).join('');
       document.getElementById('social-links-page').innerHTML = html;
@@ -1808,8 +1805,6 @@
 
       const gp = siteConfig.googlePlayUrl || '#';
       const ap = siteConfig.appStoreUrl || '#';
-      document.getElementById('app-google-link').href = gp;
-      document.getElementById('app-apple-link').href = ap;
       document.getElementById('home-app-google-link').href = gp;
       document.getElementById('home-app-apple-link').href = ap;
       document.getElementById('page-app-google-link').href = gp;
@@ -1817,8 +1812,6 @@
 
       document.getElementById('contact-email-display').textContent = siteConfig.email;
       document.getElementById('contact-phone-display').textContent = siteConfig.phone;
-      document.getElementById('footer-email-display').textContent = siteConfig.email;
-      document.getElementById('footer-phone-display').textContent = siteConfig.phone;
       document.getElementById('footer-copyright').textContent = siteConfig.copyright;
 
       const loc = siteConfig.location || DEFAULT_CONFIG.location;
@@ -1826,12 +1819,11 @@
       document.getElementById('loc-hours-page').textContent = loc.hours;
       document.getElementById('loc-phone-page').textContent = siteConfig.phone;
       document.getElementById('loc-email-page').textContent = siteConfig.email;
-      document.getElementById('loc-address-footer').textContent = loc.address;
-      document.getElementById('loc-hours-footer').textContent = loc.hours;
-      document.getElementById('footer-address-display').textContent = loc.address;
-      document.getElementById('footer-hours-display').textContent = loc.hours;
+      document.getElementById('loc-address-home').textContent = loc.address;
+      document.getElementById('loc-hours-home').textContent = loc.hours;
+      document.getElementById('footer-address').textContent = loc.address;
       document.getElementById('map-iframe-page').src = loc.mapEmbedUrl;
-      document.getElementById('map-iframe-footer').src = loc.mapEmbedUrl;
+      document.getElementById('map-iframe-home').src = loc.mapEmbedUrl;
 
       let logoHtml = DEFAULT_LOGO_SVG;
       if (siteConfig.hasCustomLogo && db) {
@@ -1911,26 +1903,27 @@
 
     // ==================== GALLERY ====================
     async function renderGallery() {
-      const homeGrid = document.getElementById('home-gallery-preview');
-      const homeEmpty = document.getElementById('home-gallery-empty');
-      if (!db) {
-        document.getElementById('gallery-empty').classList.remove('hidden');
-        if (homeEmpty) homeEmpty.classList.remove('hidden');
-        return;
-      }
-      const items = (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt);
+      const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
+      const items = db ? (await idbGetAll('gallery')).sort((a, b) => b.createdAt - a.createdAt) : [];
       const grid = document.getElementById('gallery-grid');
       const empty = document.getElementById('gallery-empty');
+      const homePrev = document.getElementById('home-gallery-preview');
+
       if (!items.length) {
         grid.innerHTML = '';
         empty.classList.remove('hidden');
-        if (homeGrid) homeGrid.innerHTML = '';
-        if (homeEmpty) homeEmpty.classList.remove('hidden');
+        if (homePrev) {
+          homePrev.innerHTML = `
+            <div class="sm:col-span-2 lg:col-span-3 rounded-2xl bg-navy-900 text-white p-8 text-center border border-white/10">
+              <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-[10px] tracking-[0.2em] uppercase mb-2">${t.comingSoon}</span>
+              <p class="font-display text-2xl font-extrabold uppercase">${t.galleryEmptyTitle}</p>
+            </div>`;
+        }
         return;
       }
+
       empty.classList.add('hidden');
-      if (homeEmpty) homeEmpty.classList.add('hidden');
-      const buildCard = (item) => `
+      const cardsHtml = items.map((item) => `
         <div onclick="openLightbox('${item.id}')" class="group relative rounded-2xl overflow-hidden bg-navy-900 shadow-card cursor-pointer aspect-[4/3]">
           <img src="${item.data}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
           <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent opacity-90 p-4 flex flex-col justify-end">
@@ -1938,9 +1931,9 @@
             <p class="text-[11px] text-slate-300 uppercase tracking-wider">${escapeHtml(item.event || 'New Track Digital')}</p>
           </div>
         </div>
-      `;
-      grid.innerHTML = items.map(buildCard).join('');
-      if (homeGrid) homeGrid.innerHTML = items.slice(0, 3).map(buildCard).join('');
+      `);
+      grid.innerHTML = cardsHtml.join('');
+      if (homePrev) homePrev.innerHTML = cardsHtml.slice(0, 3).join('');
     }
     async function openLightbox(id) {
       const item = await idbGet('gallery', id);
@@ -1958,228 +1951,232 @@
     document.getElementById('lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
 
     // ==================== RESULTS ====================
-    // Lista de resultados públicos alojados en tu repositorio de GitHub.
-    // Sube tus PDFs a la carpeta "resultados/" en GitHub y agrégalos aquí:
-    const PUBLIC_RESULTS = [
-      // Ejemplo:
-      // {
-      //   id: 'pub-ultra-7k',
-      //   event: 'UltraES 2027',
-      //   date: '5 de febrero',
-      //   category: '7K',
-      //   fileName: 'ultraes-7k.pdf',
-      //   fileUrl: './resultados/ultraes-7k.pdf',
-      //   coverData: './resultados/portada-7k.jpg',
-      //   mimeType: 'application/pdf',
-      //   size: 0,
-      //   isPublic: true,
-      //   createdAt: 1700000000000
-      // }
-    ];
-
     async function getAllCombinedResults() {
       const localItems = db ? await idbGetAll('results') : [];
       return [...PUBLIC_RESULTS, ...localItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     async function renderResults(filterText = '') {
-      const homeList = document.getElementById('home-results-preview');
-      const homeEmpty = document.getElementById('home-results-empty');
       const t = TRANSLATIONS[currentLang] || TRANSLATIONS.es;
-      const q = String(filterText || '').trim().toLowerCase();
+      const q = (filterText || '').trim().toLowerCase();
       const allItems = await getAllCombinedResults();
       const items = allItems.filter((r) => !q || `${r.event || ''} ${r.category || ''} ${r.date || ''} ${r.fileName || ''}`.toLowerCase().includes(q));
       const list = document.getElementById('results-list');
       const empty = document.getElementById('results-empty');
-      const buildRow = (r) => `
-        <div class="rounded-2xl bg-slatebg border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white hover:shadow-card transition-all">
-          <div class="flex items-start gap-4">
-            ${r.coverData ? `
-              <img src="${r.coverData}" alt="${escapeHtml(r.event)}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 border border-slate-200 shadow-sm" />
-            ` : `
+      const homePrev = document.getElementById('home-results-preview');
+
+      const buildCard = (r) => {
+        const ext = ((r.fileName || '').split('.').pop() || 'FILE').slice(0, 4);
+        const actionBtn = r.externalUrl
+          ? `<a href="${escapeHtml(r.externalUrl)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.viewResultsBtn}</a>`
+          : `
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openResultsViewer('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-electric-blue text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl cursor-pointer transition-all">Ver Tiempos</button>
+              ${r.rows
+                ? ''
+                : (r.fileUrl
+                  ? `<a href="${escapeHtml(r.fileUrl)}" target="_blank" rel="noopener" download class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.downloadBtn}</a>`
+                  : `<button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">${t.downloadBtn}</button>`)}
+            </div>`;
+
+        return `
+          <div class="rounded-2xl bg-slatebg border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white hover:shadow-card transition-all">
+            <div class="flex items-start gap-4">
               <div class="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center flex-shrink-0 font-display font-bold text-xs uppercase">
-                ${escapeHtml(((r.fileName || 'FILE').split('.').pop() || 'FILE').slice(0, 4))}
+                ${r.externalUrl ? 'WEB' : escapeHtml(ext)}
               </div>
-            `}
-            <div>
-              <h3 class="font-heading text-base font-extrabold text-navy-900">${escapeHtml(r.event)}</h3>
-              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.date)} · ${escapeHtml(r.category)}</p>
-              <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName || '')}${r.size ? ` (${formatBytes(r.size)})` : ''}</p>
+              <div>
+                <h3 class="font-heading text-base font-extrabold text-navy-900">${escapeHtml(r.event)}</h3>
+                <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(r.date)} · ${escapeHtml(r.category)}</p>
+                <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(r.fileName)}${r.size ? ` (${formatBytes(r.size)})` : ''}</p>
+              </div>
             </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openResultViewer('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-electric-blue hover:bg-navy-900 text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl cursor-pointer transition-all">
-              Ver Tiempos
-            </button>
-            <button type="button" onclick="downloadResultFile('${r.id}')" class="inline-flex items-center justify-center gap-2 bg-racing-red hover:bg-racing-crimson text-white font-heading font-bold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-red-glow cursor-pointer transition-all">
-              ${t.downloadBtn}
-            </button>
-          </div>
-        </div>
-      `;
-      if (!allItems.length) {
-        if (homeList) homeList.innerHTML = '';
-        if (homeEmpty) homeEmpty.classList.remove('hidden');
-      } else {
-        if (homeEmpty) homeEmpty.classList.add('hidden');
-        if (homeList) homeList.innerHTML = allItems.slice(0, 3).map(buildRow).join('');
-      }
+            ${actionBtn}
+          </div>`;
+      };
+
       if (!items.length) {
         list.innerHTML = '';
         empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-      list.innerHTML = items.map(buildRow).join('');
-    }
-    document.getElementById('results-search').addEventListener('input', (e) => renderResults(e.target.value));
-    let currentViewerLines = [];
-    let currentViewerBlobUrl = null;
-
-    async function openResultViewer(id) {
-      const pub = PUBLIC_RESULTS.find((r) => r.id === id);
-      let rec = pub ? { ...pub } : (db ? await idbGet('results', id) : null);
-      if (!rec || (!rec.blob && !rec.fileUrl)) { showToast('Archivo no encontrado.'); return; }
-
-      const modal = document.getElementById('result-viewer-modal');
-      const cover = document.getElementById('rv-cover');
-      const cat = document.getElementById('rv-category');
-      const title = document.getElementById('rv-title');
-      const meta = document.getElementById('rv-meta');
-      const loading = document.getElementById('rv-loading');
-      const parsedWrap = document.getElementById('rv-parsed-wrap');
-      const embedWrap = document.getElementById('rv-pdf-embed-wrap');
-      const iframe = document.getElementById('rv-pdf-iframe');
-      const dlBtn = document.getElementById('rv-download-btn');
-      const search = document.getElementById('rv-search');
-
-      search.value = '';
-      cat.textContent = rec.category || 'RESULTADOS';
-      title.textContent = rec.event || 'Resultados Oficiales';
-      meta.textContent = `${rec.date || ''} · ${rec.fileName || ''}`;
-      if (rec.coverData) {
-        cover.src = rec.coverData;
-        cover.classList.remove('hidden');
       } else {
-        cover.classList.add('hidden');
+        empty.classList.add('hidden');
+        list.innerHTML = items.map(buildCard).join('');
       }
-      dlBtn.onclick = () => downloadResultFile(id);
 
-      parsedWrap.classList.add('hidden');
-      embedWrap.classList.add('hidden');
-      loading.classList.remove('hidden');
+      if (homePrev) {
+        if (!allItems.length) {
+          homePrev.innerHTML = `
+            <div class="rounded-2xl bg-navy-900 text-white p-8 text-center border border-white/10">
+              <span class="inline-block px-3 py-1 rounded-full bg-racing-red text-white font-heading font-extrabold text-[10px] tracking-[0.2em] uppercase mb-2">${t.comingSoon}</span>
+              <p class="font-display text-2xl font-extrabold uppercase">${t.resultsEmptyTitle}</p>
+            </div>`;
+        } else {
+          homePrev.innerHTML = allItems.slice(0, 3).map(buildCard).join('');
+        }
+      }
+    }
+
+    document.getElementById('results-search').addEventListener('input', (e) => renderResults(e.target.value));
+
+    let currentViewerLines = [];
+    let currentViewerItem = null;
+
+    async function openResultsViewer(id) {
+      const allItems = await getAllCombinedResults();
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+
+      currentViewerItem = item;
+      currentViewerLines = [];
+      document.getElementById('rv-title').textContent = item.event || 'Resultados';
+      document.getElementById('rv-category').textContent = `${item.date || ''} · ${item.category || ''}`;
+      document.getElementById('rv-search-input').value = '';
+      document.getElementById('rv-body').innerHTML = '<p class="text-sm text-slate-500 text-center py-8">Leyendo archivo de tiempos...</p>';
+
+      const dlBtn = document.getElementById('rv-download-btn');
+      if (item.rows && item.rows.length) {
+        dlBtn.classList.add('hidden');
+      } else {
+        dlBtn.classList.remove('hidden');
+        dlBtn.onclick = () => {
+          if (item.fileUrl) {
+            const a = document.createElement('a');
+            a.href = item.fileUrl;
+            a.download = item.fileName || 'resultados';
+            a.target = '_blank';
+            a.click();
+          } else {
+            downloadResultFile(item.id);
+          }
+        };
+      }
+
+      const modal = document.getElementById('results-viewer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      if (currentViewerBlobUrl) URL.revokeObjectURL(currentViewerBlobUrl);
-      currentViewerBlobUrl = null;
-      currentViewerLines = [];
-
-      let blob = rec.blob || null;
-      if (!blob && rec.fileUrl) {
-        try {
-          const resp = await fetch(rec.fileUrl);
-          if (!resp.ok) throw new Error('No se pudo cargar el archivo');
-          blob = await resp.blob();
-        } catch (fetchErr) {
-          console.warn('Error descargando resultado público:', fetchErr);
-        }
+      // Si el resultado ya tiene filas estructuradas (Pos., Dorsal, Nombre, Tiempo)
+      if (Array.isArray(item.rows) && item.rows.length) {
+        renderViewerTable('');
+        return;
       }
-
-      if (blob) {
-        currentViewerBlobUrl = URL.createObjectURL(blob);
-      }
-
-      const isPdf = (rec.mimeType || '').includes('pdf') || (rec.fileName || '').toLowerCase().endsWith('.pdf');
-      const isText = (rec.mimeType || '').startsWith('text/') || /\.(csv|txt)$/i.test(rec.fileName || '');
 
       try {
-        if (isPdf && blob && window.pdfjsLib) {
-          const buf = await blob.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let arrayBuffer = null;
+        let textContent = '';
+        const lowerName = (item.fileName || item.fileUrl || '').toLowerCase();
+        const isPdf = (item.mimeType || '').includes('pdf') || lowerName.endsWith('.pdf');
+
+        if (item.blob) {
+          if (isPdf) arrayBuffer = await item.blob.arrayBuffer();
+          else textContent = await item.blob.text();
+        } else if (item.fileUrl) {
+          const resp = await fetch(item.fileUrl);
+          if (!resp.ok) throw new Error('No se pudo cargar el archivo');
+          if (isPdf) arrayBuffer = await resp.arrayBuffer();
+          else textContent = await resp.text();
+        }
+
+        if (isPdf && arrayBuffer && window.pdfjsLib) {
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           const lines = [];
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
-            const tc = await page.getTextContent();
-            const byY = new Map();
-            tc.items.forEach((it) => {
-              const y = Math.round(it.transform[5] / 4) * 4;
-              if (!byY.has(y)) byY.set(y, []);
-              byY.get(y).push({ x: it.transform[4], str: it.str });
-            });
-            Array.from(byY.keys()).sort((a, b) => b - a).forEach((y) => {
-              const line = byY.get(y).sort((a, b) => a.x - b.x).map((o) => o.str).join(' ').replace(/\s+/g, ' ').trim();
-              if (line) lines.push(line);
-            });
+            const content = await page.getTextContent();
+            const text = content.items.map((it) => it.str).join(' ');
+            text.split(/\s{2,}|\n/).map((l) => l.trim()).filter(Boolean).forEach((l) => lines.push(l));
           }
           currentViewerLines = lines;
-          iframe.src = currentViewerBlobUrl;
-          embedWrap.classList.remove('hidden');
-        } else if (isText && blob) {
-          const txt = await blob.text();
-          currentViewerLines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        } else if (currentViewerBlobUrl) {
-          iframe.src = currentViewerBlobUrl;
-          embedWrap.classList.remove('hidden');
-        } else if (rec.fileUrl) {
-          iframe.src = rec.fileUrl;
-          embedWrap.classList.remove('hidden');
+          renderViewerLines('');
+        } else if (textContent) {
+          currentViewerLines = textContent.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          renderViewerLines('');
+        } else {
+          document.getElementById('rv-body').innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No hay vista previa disponible para este formato. Usa el botón Descargar.</p>';
         }
       } catch (err) {
-        console.warn('PDF parse error:', err);
-        iframe.src = currentViewerBlobUrl || rec.fileUrl || 'about:blank';
-        embedWrap.classList.remove('hidden');
-      }
-
-      loading.classList.add('hidden');
-      if (currentViewerLines.length) {
-        parsedWrap.classList.remove('hidden');
-        filterResultViewerRows('');
+        console.error(err);
+        document.getElementById('rv-body').innerHTML = '<p class="text-sm text-racing-red text-center py-8">No se pudo leer el archivo en vista previa. Usa el botón Descargar.</p>';
       }
     }
 
-    function filterResultViewerRows(query) {
-      const q = String(query || '').trim().toLowerCase();
-      const rows = currentViewerLines.filter((l) => !q || l.toLowerCase().includes(q));
-      const wrap = document.getElementById('rv-rows');
-      const count = document.getElementById('rv-count');
-      count.textContent = `${rows.length} línea(s)`;
-      if (!rows.length) {
-        wrap.innerHTML = `<div class="p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-500 text-center">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
-        return;
-      }
-      wrap.innerHTML = rows.slice(0, 300).map((line) => `
-        <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-mono text-navy-900 hover:border-electric-blue transition-colors">
-          ${escapeHtml(line)}
-        </div>
-      `).join('');
-    }
-
-    function closeResultViewer() {
-      const modal = document.getElementById('result-viewer-modal');
+    function closeResultsViewer() {
+      const modal = document.getElementById('results-viewer-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      document.getElementById('rv-pdf-iframe').src = 'about:blank';
     }
-    document.getElementById('result-viewer-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'result-viewer-modal') closeResultViewer();
+
+    function renderViewerTable(query) {
+      const q = (query || '').trim().toLowerCase();
+      const rows = (currentViewerItem && currentViewerItem.rows) || [];
+      const filtered = rows.filter((r) => !q || `${r.pos} ${r.dorsal} ${r.nombre} ${r.tiempo}`.toLowerCase().includes(q));
+      const body = document.getElementById('rv-body');
+
+      if (!filtered.length) {
+        body.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No se encontraron corredores con ese criterio.</p>';
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="text-xs text-slate-500 mb-3 font-semibold">${filtered.length} corredor(es) mostrado(s)</div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white uppercase tracking-wider text-[11px]">
+                <th class="px-3 py-3 font-bold">Pos.</th>
+                <th class="px-3 py-3 font-bold">Dorsal</th>
+                <th class="px-3 py-3 font-bold">Nombre</th>
+                <th class="px-3 py-3 font-bold text-right">T. Oficial</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${filtered.map((r, i) => `
+                <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-blue-50/60 transition-colors">
+                  <td class="px-3 py-2.5 font-display font-extrabold text-base text-navy-900">${escapeHtml(r.pos)}</td>
+                  <td class="px-3 py-2.5 font-mono font-bold text-racing-red">#${escapeHtml(r.dorsal)}</td>
+                  <td class="px-3 py-2.5 font-semibold text-navy-900">${escapeHtml(r.nombre)}</td>
+                  <td class="px-3 py-2.5 font-mono font-bold text-right text-electric-blue">${escapeHtml(r.tiempo)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderViewerLines(query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = currentViewerLines.filter((line) => !q || line.toLowerCase().includes(q));
+      const body = document.getElementById('rv-body');
+
+      if (!filtered.length) {
+        body.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No se encontraron coincidencias.</p>';
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="text-xs text-slate-400 mb-3 font-semibold">${filtered.length} línea(s) encontrada(s)</div>
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+          ${filtered.map((line, i) => `
+            <div class="px-4 py-2.5 text-xs sm:text-sm font-mono ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'} text-navy-900 break-words">
+              ${escapeHtml(line)}
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    document.getElementById('rv-search-input').addEventListener('input', (e) => {
+      if (currentViewerItem && Array.isArray(currentViewerItem.rows) && currentViewerItem.rows.length) {
+        renderViewerTable(e.target.value);
+      } else {
+        renderViewerLines(e.target.value);
+      }
+    });
+    document.getElementById('results-viewer-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'results-viewer-modal') closeResultsViewer();
     });
 
     async function downloadResultFile(id) {
-      const pub = PUBLIC_RESULTS.find((r) => r.id === id);
-      if (pub && pub.fileUrl) {
-        const a = document.createElement('a');
-        a.href = pub.fileUrl;
-        a.download = pub.fileName || 'resultados-ntd.pdf';
-        a.target = '_blank';
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast('Descargando ' + (pub.fileName || 'archivo'));
-        return;
-      }
-      const rec = db ? await idbGet('results', id) : null;
+      const rec = await idbGet('results', id);
       if (!rec || !rec.blob) { showToast('Archivo no encontrado.'); return; }
       const url = URL.createObjectURL(rec.blob);
       const a = document.createElement('a');
@@ -2458,28 +2455,12 @@
     }
     async function deleteGalleryItem(id) { await idbDelete('gallery', id); await renderGallery(); await renderAdminGallery(); showToast('Foto eliminada.'); }
 
-    // Results
+    // Results (Admin Local)
     document.getElementById('adm-result-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const file = document.getElementById('res-input-file').files[0]; if (!file) return;
-      const coverFile = document.getElementById('res-input-cover').files[0];
-      let coverData = '';
-      if (coverFile) {
-        coverData = await compressImage(coverFile, 800, 0.8);
-      }
-      await idbPut('results', {
-        id: 'res-' + Date.now(),
-        event: document.getElementById('res-input-event').value.trim(),
-        date: document.getElementById('res-input-date').value.trim(),
-        category: document.getElementById('res-input-category').value.trim(),
-        fileName: file.name,
-        mimeType: file.type,
-        size: file.size,
-        coverData,
-        blob: file,
-        createdAt: Date.now()
-      });
-      e.target.reset(); await renderResults(); await renderAdminResults(); showToast('Resultado publicado.');
+      await idbPut('results', { id: 'res-' + Date.now(), event: document.getElementById('res-input-event').value.trim(), date: document.getElementById('res-input-date').value.trim(), category: document.getElementById('res-input-category').value.trim(), fileName: file.name, mimeType: file.type, size: file.size, blob: file, createdAt: Date.now() });
+      e.target.reset(); await renderResults(); await renderAdminResults(); showToast('Resultado publicado localmente.');
     });
     async function renderAdminResults() {
       const items = (await idbGetAll('results')).sort((a, b) => b.createdAt - a.createdAt);
@@ -2487,7 +2468,7 @@
         <div class="p-3 rounded-xl bg-slatebg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div><p class="text-sm font-bold text-navy-900">${escapeHtml(r.event)} — <span class="font-normal text-slate-600">${escapeHtml(r.category)}</span></p><p class="text-[11px] text-slate-500">${escapeHtml(r.fileName)} · ${formatBytes(r.size || 0)}</p></div>
           <button type="button" onclick="deleteResultItem('${r.id}')" class="px-3 py-1.5 rounded-lg bg-racing-red text-white text-xs font-bold cursor-pointer">Eliminar</button>
-        </div>`).join('');
+        </div>`).join('') || '<p class="text-xs text-slate-500">No hay archivos locales cargados. Los públicos están en <code>PUBLIC_RESULTS</code>.</p>';
     }
     async function deleteResultItem(id) { await idbDelete('results', id); await renderResults(); await renderAdminResults(); showToast('Resultado eliminado.'); }
 
