@@ -15,6 +15,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PDF.js para leer PDFs en vivo sin descargar -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Firebase SDK (compat para integración directa en GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1053,6 +1056,51 @@
     let currentPage = 'inicio';
     let currentLang = localStorage.getItem(LANG_KEY) || 'es';
 
+    // ==================== FIREBASE CONFIG (NEW TRACK DIGITAL) ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFsegsNACoWQJBcT6e1cGY2cCKmSBc9F4",
+      authDomain: "newtrackdigital-7f77c.firebaseapp.com",
+      projectId: "newtrackdigital-7f77c",
+      storageBucket: "newtrackdigital-7f77c.firebasestorage.app",
+      messagingSenderId: "580882169549",
+      appId: "1:580882169549:web:65adb52ad88b5f24767384",
+      measurementId: "G-P2RYDGTL3H"
+    };
+    let fbDb = null;
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      if (window.firebase) {
+        fbDb = firebase.firestore();
+      }
+    } catch (err) {
+      console.warn('Firebase init:', err);
+    }
+
+    async function loadConfigFromCloud() {
+      if (!fbDb) return;
+      try {
+        const snap = await fbDb.collection('ntd_site').doc('config').get();
+        if (snap.exists) {
+          const cloudData = snap.data();
+          siteConfig = {
+            ...DEFAULT_CONFIG,
+            ...cloudData,
+            location: { ...DEFAULT_CONFIG.location, ...(cloudData.location || {}) },
+            social: { ...DEFAULT_CONFIG.social, ...(cloudData.social || {}) },
+            stats: Array.isArray(cloudData.stats) && cloudData.stats.length ? cloudData.stats.slice(-3) : structuredClone(DEFAULT_CONFIG.stats),
+            services: Array.isArray(cloudData.services) ? cloudData.services : structuredClone(DEFAULT_CONFIG.services),
+            events: Array.isArray(cloudData.events) ? cloudData.events : structuredClone(DEFAULT_CONFIG.events),
+            customPages: Array.isArray(cloudData.customPages) ? cloudData.customPages : []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(siteConfig));
+        }
+      } catch (err) {
+        console.warn('Firestore load:', err);
+      }
+    }
+
     // Lista de resultados públicos alojados en GitHub o con datos directos.
     const PUBLIC_RESULTS = [
       {
@@ -1653,6 +1701,10 @@
     }
     function saveConfig() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(siteConfig)); } catch (e) { console.error(e); }
+      if (fbDb) {
+        fbDb.collection('ntd_site').doc('config').set(siteConfig, { merge: true })
+          .catch((e) => console.warn('Firestore save:', e));
+      }
     }
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -2748,6 +2800,7 @@
     // Boot
     window.addEventListener('DOMContentLoaded', async () => {
       try { await openDB(); } catch (err) { console.warn('IndexedDB:', err); }
+      try { await loadConfigFromCloud(); } catch (err) { console.warn('Cloud load:', err); }
       await renderSite();
       const hash = location.hash.replace('#', '');
       if (hash) navigateTo(hash);
