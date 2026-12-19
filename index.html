@@ -952,16 +952,16 @@
         <!-- TAB 4: GALERÍA -->
         <div id="tab-gallery" class="admin-tab-content hidden space-y-5">
           <div class="p-4 rounded-xl bg-slatebg border border-slate-200 space-y-3">
-            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Fotos a la Galería</h4>
+            <h4 class="font-heading text-sm font-extrabold uppercase text-navy-900">Subir Fotos al Álbum de Galería</h4>
             <div class="grid sm:grid-cols-3 gap-3">
-              <input id="gal-input-title" type="text" placeholder="Título (ej. Salida 21K)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-              <input id="gal-input-event" type="text" placeholder="Evento (ej. UltraES 2027)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="gal-input-title" type="text" placeholder="Nombre del Álbum / Título (opcional)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+              <input id="gal-input-event" type="text" placeholder="Evento (ej. Galería Oficial NTD)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
               <label class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-electric-blue hover:bg-navy-900 text-white text-xs font-bold cursor-pointer">
-                Seleccionar Fotos
+                Seleccionar Fotos (Múltiples)
                 <input id="gal-input-files" type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
               </label>
             </div>
-            <p class="text-[11px] text-slate-500">Si no hay fotos, la página mostrará automáticamente <strong>PRÓXIMAMENTE</strong>.</p>
+            <p class="text-[11px] text-slate-500">Todas las fotos que subas se guardarán juntas en un <strong>solo álbum</strong>. Si no hay fotos, la página mostrará <strong>PRÓXIMAMENTE</strong>.</p>
           </div>
           <div id="adm-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         </div>
@@ -1815,38 +1815,79 @@
       const empty = document.getElementById('gallery-empty');
       const homePreview = document.getElementById('home-gallery-preview');
 
-      const buildCard = (it) => `
-        <div onclick="openLightbox('${escapeHtml(it.id)}')" class="group cursor-pointer rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-card hover:-translate-y-1 transition-all">
-          <div class="h-52 overflow-hidden bg-slate-100">
-            <img src="${it.data}" alt="${escapeHtml(it.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-          </div>
-          <div class="p-4">
-            <p class="font-display text-xl font-extrabold uppercase text-navy-900 truncate">${escapeHtml(it.title)}</p>
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">${escapeHtml(it.event)}</p>
-          </div>
-        </div>`;
-
       if (!items.length) {
         if (grid) grid.innerHTML = '';
         if (empty) empty.classList.remove('hidden');
-        if (homePreview) homePreview.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 text-center py-10 px-6 rounded-2xl bg-slatebg border border-slate-200 text-slate-500 text-sm font-semibold">Próximamente fotos oficiales de nuestros eventos.</div>`;
-      } else {
-        if (empty) empty.classList.add('hidden');
-        if (grid) grid.innerHTML = items.map(buildCard).join('');
-        if (homePreview) homePreview.innerHTML = items.slice(0, 3).map(buildCard).join('');
+        if (homePreview) {
+          homePreview.className = 'block';
+          homePreview.innerHTML = `<div class="text-center py-10 px-6 rounded-2xl bg-slatebg border border-slate-200 text-slate-500 text-sm font-semibold">Próximamente fotos oficiales.</div>`;
+        }
+        return;
+      }
+
+      if (empty) empty.classList.add('hidden');
+      const cover = items[0];
+      const albumName = cover.event || cover.title || 'Álbum Oficial NTD';
+
+      // Vista en un solo álbum unificado (tarjeta única compacta + visor)
+      if (grid) {
+        grid.className = 'block max-w-xl mx-auto';
+        grid.innerHTML = `
+          <div onclick="openLightbox('${escapeHtml(cover.id)}')" class="group cursor-pointer rounded-3xl bg-white border border-slate-200 shadow-card overflow-hidden hover:border-electric-blue transition-all">
+            <div class="relative h-72 sm:h-80 overflow-hidden bg-slate-100">
+              <img src="${cover.data}" alt="${escapeHtml(albumName)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent flex flex-col justify-end p-6 text-white">
+                <span class="text-[10px] font-heading font-bold uppercase tracking-[0.2em] text-racing-red">Álbum Oficial</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold uppercase leading-none mt-1">${escapeHtml(albumName)}</h2>
+                <div class="mt-3 flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold uppercase tracking-wider">${items.length} foto(s)</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-white group-hover:text-racing-red transition-colors">Ver álbum →</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (homePreview) {
+        homePreview.className = 'block max-w-xl mx-auto';
+        homePreview.innerHTML = `
+          <div onclick="openLightbox('${escapeHtml(cover.id)}')" class="group cursor-pointer rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-card hover:-translate-y-1 transition-all">
+            <div class="relative h-64 overflow-hidden bg-slate-100">
+              <img src="${cover.data}" alt="${escapeHtml(albumName)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent flex flex-col justify-end p-5 text-white">
+                <p class="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none">${escapeHtml(albumName)}</p>
+                <p class="text-xs font-semibold text-slate-200 uppercase tracking-wider mt-1">${items.length} foto(s) en el álbum · Abrir →</p>
+              </div>
+            </div>
+          </div>`;
       }
     }
 
+    let lightboxItems = [];
+    let lightboxIndex = 0;
+
     async function openLightbox(id) {
-      const items = await getAllCombinedGallery();
-      const item = items.find((x) => x.id === id);
-      if (!item) return;
-      document.getElementById('lightbox-img').src = item.data;
-      document.getElementById('lightbox-title').textContent = item.title || '';
-      document.getElementById('lightbox-event').textContent = item.event || '';
+      lightboxItems = await getAllCombinedGallery();
+      lightboxIndex = Math.max(0, lightboxItems.findIndex((x) => x.id === id));
+      if (!lightboxItems.length) return;
+      updateLightboxView();
       const lb = document.getElementById('lightbox');
       lb.classList.remove('hidden');
       lb.classList.add('flex');
+    }
+
+    function updateLightboxView() {
+      const item = lightboxItems[lightboxIndex];
+      if (!item) return;
+      document.getElementById('lightbox-img').src = item.data;
+      document.getElementById('lightbox-title').textContent = item.title || '';
+      document.getElementById('lightbox-event').textContent = `${item.event || ''} (${lightboxIndex + 1} / ${lightboxItems.length})`;
+    }
+
+    function stepLightbox(dir) {
+      if (!lightboxItems.length) return;
+      lightboxIndex = (lightboxIndex + dir + lightboxItems.length) % lightboxItems.length;
+      updateLightboxView();
     }
 
     function closeLightbox() {
@@ -2410,12 +2451,12 @@
     async function handleGalleryUpload(e) {
       const files = Array.from(e.target.files || []); if (!files.length) return;
       const title = document.getElementById('gal-input-title').value.trim();
-      const eventName = document.getElementById('gal-input-event').value.trim();
+      const eventName = document.getElementById('gal-input-event').value.trim() || 'Álbum Oficial NTD';
       for (const file of files) {
         const rec = {
           id: 'gal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          title: title || file.name.replace(/\.[^.]+$/, ''),
-          event: eventName || 'New Track Digital',
+          title: title || eventName,
+          event: eventName,
           data: await compressImage(file, 1000, 0.72),
           createdAt: Date.now()
         };
@@ -2425,8 +2466,8 @@
         }
       }
       await loadGalleryFromCloud();
-      e.target.value = ''; document.getElementById('gal-input-title').value = '';
-      await renderGallery(); await renderAdminGallery(); showToast(`${files.length} foto(s) subida(s) a Firebase.`);
+      e.target.value = '';
+      await renderGallery(); await renderAdminGallery(); showToast(`${files.length} foto(s) agregada(s) al álbum en Firebase.`);
     }
     async function renderAdminGallery() {
       const items = await getAllCombinedGallery();
