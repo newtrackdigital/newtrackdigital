@@ -752,13 +752,22 @@
 
   <!-- ==================== LIGHTBOX MODAL (GALERÍA) ==================== -->
   <div id="lightbox" class="fixed inset-0 z-[170] hidden items-center justify-center bg-navy-950/95 backdrop-blur-sm p-4">
-    <button onclick="closeLightbox()" type="button" class="absolute top-4 right-4 px-4 py-2 rounded-lg bg-white/10 hover:bg-racing-red text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Cerrar ✕</button>
-    <div class="max-w-4xl w-full text-center space-y-3">
+    <button onclick="closeLightbox()" type="button" class="absolute top-4 right-4 z-10 px-4 py-2 rounded-lg bg-white/10 hover:bg-racing-red text-white text-xs font-bold uppercase tracking-wider cursor-pointer">Cerrar ✕</button>
+
+    <!-- Flecha Anterior -->
+    <button onclick="stepLightbox(-1)" type="button" aria-label="Foto anterior" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-racing-red text-white text-3xl font-bold flex items-center justify-center transition-colors cursor-pointer select-none">‹</button>
+
+    <div class="max-w-4xl w-full text-center space-y-3 px-10">
       <img id="lightbox-img" src="" alt="Foto ampliada" class="max-h-[80vh] mx-auto rounded-2xl shadow-2xl object-contain" />
       <div>
         <h4 id="lightbox-title" class="font-display text-2xl font-extrabold uppercase text-white"></h4>
         <p id="lightbox-event" class="text-xs text-slate-300 uppercase tracking-widest"></p>
       </div>
+    </div>
+
+    <!-- Flecha Siguiente -->
+    <button onclick="stepLightbox(1)" type="button" aria-label="Siguiente foto" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-racing-red text-white text-3xl font-bold flex items-center justify-center transition-colors cursor-pointer select-none">›</button>
+  </div>
     </div>
   </div>
 
@@ -1898,14 +1907,18 @@
     }
     const lbEl = document.getElementById('lightbox');
     if (lbEl) lbEl.addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox');
+      if (!lb || lb.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'Escape') closeLightbox();
+    });
 
     async function renderResults(query = '') {
-      const q = (query || '').trim().toLowerCase();
       const allItems = await getAllCombinedResults();
-      const filtered = allItems.filter((r) => {
-        if (!q) return true;
-        return `${r.event || ''} ${r.category || ''} ${r.date || ''} ${r.fileName || ''}`.toLowerCase().includes(q);
-      });
+      const q = (query || '').trim().toLowerCase();
+      const filtered = allItems.filter((it) => !q || `${it.event || ''} ${it.category || ''} ${it.date || ''} ${it.fileName || ''}`.toLowerCase().includes(q));
 
       const list = document.getElementById('results-list');
       const empty = document.getElementById('results-empty');
